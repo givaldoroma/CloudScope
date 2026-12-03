@@ -1,0 +1,2 @@
+# CloudScope
+OCI Cloud management
