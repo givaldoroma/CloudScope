@@ -52,7 +52,9 @@ Resultado esperado: branch enviada e link do pedido de revisão. Só executar qu
 
 ## Conferência no site e apresentação
 
-Após o envio, abrir a aba Code para os arquivos e o histórico de commits; Actions para as verificações; Pull requests para revisões. O workflow atual só verifica a fase 0. Ingestão, cálculos e build serão acrescentados com a aplicação.
+Após o envio, abrir a aba Code para os arquivos e o histórico de commits; Actions para as verificações; Pull requests para revisões. O workflow da fase 1 verifica os arquivos, scripts, ingestão, cálculos e a demonstração em Windows/Linux. O build do frontend será acrescentado na fase 2.
+
+A fase 1 usa a branch `codex/phase-1-ingestion` para apresentar uma alteração real em pull request antes de integrar à `main`. O roteiro REPLICATION ensina a registrar e selecionar o commit exato para repetir um teste com cliente.
 
 Em About, adicionar uma descrição como “Análise de custos, inventário e governança OCI com Python e React” e tópicos `oci`, `finops`, `python`, `react`, `duckdb`. Quando a demonstração existir, adicionar seu endereço. No perfil, usar Customize your pins para destacar o projeto. Não apresentar recursos planejados como concluídos.
 

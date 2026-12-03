@@ -1,33 +1,39 @@
 # Arquitetura e decisões
 
-## Decisões iniciais
+## Implementado na fase 1
 
-- Windows e PowerShell nativos; sem Docker, WSL, Redis ou Kubernetes.
-- Reaproveitar ferramentas instaladas. Não instalar bibliotecas antes de selecionar e testar versões na fase correspondente.
-- React e TypeScript para interface; Python/FastAPI para API; DuckDB para análise.
-- OCI CLI para configuração e diagnóstico; SDK Python para coletas futuras.
-- GitHub Pages para uma interface estática independente; aplicação completa executada localmente.
+Windows/PowerShell nativos, Python 3.14 e uma biblioteca: DuckDB 2.0.1. CSV, gzip, validação, decimais, hashes, JSON e testes usam a biblioteca padrão Python. Não há Pandas, PyArrow, Docker, WSL, Redis ou Kubernetes.
 
-## Fluxo planejado dos dados
+Fluxo: CSV/CSV.GZ → inspeção de cabeçalho → validação de todas as linhas → deduplicação → Parquet temporário → reconciliação DuckDB → arquivo imutável → manifesto publicado atomicamente.
 
-1. Receber CSV/CSV.GZ e inspecionar cabeçalhos, formato, moeda e períodos.
-2. Validar esquema, tipos e totais; rejeitar entrada inválida com mensagem clara.
-3. Produzir Parquet normalizado, com rastreabilidade e manifesto da importação.
-4. Consultar os arquivos pelo DuckDB e entregar agregações pela API.
-5. Aplicar os mesmos filtros a indicadores, gráficos e tabela.
+A entrada CLI está em `backend/cloudscope_cli.py`; gerador, inspeção e ingestão ficam no pacote `backend/cloudscope/`. Os scripts PowerShell chamam diretamente o Python da `.venv`, sem depender da ativação do ambiente.
 
 ## Parquet e DuckDB
 
-Inicialmente, os fatos de custo ficarão em Parquet; o DuckDB consultará diretamente uma lista explícita de arquivos ativos. Isso evita manter duas cópias dos fatos sincronizadas. Tabelas persistentes no DuckDB só serão necessárias quando houver motivo concreto, como metadados transacionais ou agregações caras reutilizáveis. Essa escolha ainda será implementada e testada.
+Parquet armazena os fatos normalizados. DuckDB abre uma conexão em memória por operação e consulta uma lista explícita de arquivos ativos do manifesto. Não usamos curingas sobre a pasta, pois um arquivo órfão de uma tentativa incompleta não deve entrar nos totais.
 
-A primeira versão terá um único processo de API. Importação e consulta usarão coordenação no processo: o escritor valida um arquivo temporário, finaliza o Parquet e publica o manifesto por substituição atômica; leitores usam uma fotografia consistente do manifesto. A chave de origem e a versão do relatório definirão substituição e correções após a inspeção do formato. A assinatura do conteúdo impedirá reimportação idêntica. Não consultar pastas por curinga que incluam arquivos substituídos. Múltiplos processos escritores ficam fora do escopo inicial.
+Não há arquivo de banco DuckDB persistente: isso evita manter duas cópias dos fatos sincronizadas. Tabelas persistentes poderão ser consideradas para metadados transacionais ou agregações caras, quando houver necessidade demonstrada. Uma tabela temporária em memória apenas prepara a escrita do Parquet validado.
 
-## Integração OCI futura
+Datas são armazenadas como TIMESTAMPTZ e normalizadas para UTC; para produzir o resumo, a conversão a UTC acontece no DuckDB antes de levar o resultado ao Python. Isso evita depender de uma base IANA adicional no Windows para o fuso local. Valores monetários usam DECIMAL(28,8), sem conversão cambial.
 
-Separar autenticação (identidade usada para entrar) de autorização IAM (permissões dessa identidade). Antes de configurar, verificar perfis existentes sem divulgar valores sensíveis. Credenciais ficam fora do Git e exclusivamente no backend/coletor.
+## Coordenação de consultas e atualizações
 
-Para cada módulo, documentar API/fonte, políticas de consulta, regiões e compartimentos autorizados, incluindo acesso específico aos relatórios de custos. Exibir a cobertura e falhas; ausência de permissão não equivale a ausência de recursos. Somente operações de leitura na OCI monitorada. Não foi feita consulta ao ambiente OCI nesta fase.
+Uma base local aceita uma origem, tenancy e tipo. Um bloqueio `.write.lock`, criado com exclusividade pelo sistema de arquivos, permite um escritor por vez, inclusive entre processos CLI. Um segundo escritor recebe um erro claro. Não é um protocolo para armazenamento em rede ou múltiplas máquinas.
 
-## Publicação e verificações
+O escritor só publica o novo manifesto depois de validar e reconciliar os Parquets novos. O arquivo `manifest.json` é trocado com `os.replace` no mesmo volume. Cada consulta lê uma fotografia do manifesto uma vez, fecha esse arquivo e usa somente os Parquets imutáveis referenciados. O escritor não modifica nem exclui arquivos já ativos, permitindo a leitura da fotografia anterior.
 
-O workflow inicial verifica documentação, sintaxe PowerShell e regras de exclusão. Testes de ingestão e cálculos, checagens TypeScript e build entrarão com o código correspondente. A demo pública usará somente dados fictícios gerados de modo reproduzível; nenhuma credencial será necessária.
+Se a publicação falhar, o manifesto anterior permanece válido. Arquivos não referenciados podem ficar órfãos; são ignorados e não somados. Não há limpeza automática de arquivos órfãos. O teste de falha verifica que uma nova tentativa publica a parcela apenas uma vez. Falhas abruptas podem deixar o bloqueio; a recuperação exige verificar antes que nenhum escritor esteja ativo.
+
+O SHA-256 do CSV descompactado garante reimportação idêntica sem duplicação. A chave por tenancy/referência protege arquivos sobrepostos. Uma referência divergente ou correção marcada recusa todo o lote. A ampliação de correções depende da semântica da fonte real, documentada em DATA.
+
+## Reprodução e versionamento
+
+Código, scripts, dependência fixada e testes são distribuídos pelo Git. Bases, dados reais, logs e credenciais ficam ignorados. Uma reprodução registra o hash do commit e as versões, recria a `.venv` e gera o exemplo localmente. Consulte REPLICATION.
+
+GitHub Actions usa Python 3.14.2 e executa Setup, Test e Demo duas vezes em Windows e Linux. Não depende de segredos ou credenciais OCI. O frontend ainda não existe: suas verificações/build serão adicionados na fase 2.
+
+## Evolução prevista
+
+React/TypeScript consumirá FastAPI na fase 2. A demonstração pública futura no Pages será estática e independente da API. A integração real usará OCI CLI para configuração/diagnóstico e SDK Python para coleta, somente leitura.
+
+Autenticação (quem entra) e IAM (o que essa identidade pode consultar) serão tratados separadamente. Antes de configurar, verificar perfis existentes sem expor valores sensíveis. Credenciais ficam fora do repositório e somente no backend/coletor. Cada módulo documentará fonte/API, políticas, regiões, compartimentos, cobertura e falhas; sem acesso não significa ausência de recursos.

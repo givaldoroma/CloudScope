@@ -1,5 +1,17 @@
 # Registro de mudanças
 
+## 2026-12-03 — Fase 1: ingestão local de custos
+
+- Exemplo fictício reproduzível com 84 registros, três serviços, duas regiões e dois compartimentos; total USD 1333.50000000.
+- Inspeção CSV/CSV.GZ com identificação de formato proprietário OCI ou FOCUS.
+- Perfil restrito `oci-proprietary-v1`: validação de esquema, períodos, moeda, decimais e referências.
+- Parquet com valores DECIMAL(28,8), reconciliação por moeda e consulta DuckDB 2.0.1.
+- Reimportação sem duplicação por conteúdo e referências, inclusive arquivos sobrepostos.
+- Manifesto atômico e bloqueio de escritor; ausência de dados retorna nulo.
+- Scripts de preparação, demonstração, importação e testes; roteiro para reproduzir pelo Git e fixar a revisão.
+- Testes automatizados e workflow Windows/Linux, sem credenciais OCI.
+- Correções da fonte recusadas com mensagem explícita; ainda sem teste com dados reais, API ou dashboard.
+
 ## 2026-12-03 — Base local da fase 0
 
 - Diagnóstico das ferramentas existentes, Git e autenticação GitHub.

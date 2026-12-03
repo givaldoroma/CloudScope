@@ -1,0 +1,2 @@
+# Única dependência da fase 1; sem dependências transitivas.
+duckdb==2.0.1

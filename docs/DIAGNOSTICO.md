@@ -2,6 +2,10 @@
 
 Data de referência: 03/12/2026. Consulta local sem instalação de ferramentas ou coleta de dados OCI.
 
+Atualização da fase 1: criada `.venv` local e instalado **DuckDB 2.0.1** (única dependência). Python e demais ferramentas do sistema foram reaproveitados, sem atualização global. A versão de referência Python 3.14.2 está em `.python-version`; a CI usa essa versão explicitamente. O script de preparação aceita a série 3.14.
+
+Fontes oficiais verificadas em 03/12/2026: [Python API DuckDB 2.0](https://duckdb.org/docs/2.0/clients/python/overview), que declara 2.0.1 estável e Python 3.11+, [metadados do pacote](https://pypi.org/project/duckdb/2.0.1/) e [esquema de custos OCI](https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/costusagereportsoverview.htm). A instalação utilizou pacote binário compatível com Windows x64/Python 3.14, sem compilador e sem PyArrow/Pandas.
+
 | Item | Observado |
 | --- | --- |
 | Pasta inicial | Repositório Git vazio; apenas `.git` presente |

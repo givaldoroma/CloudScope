@@ -9,12 +9,29 @@ permissions:
   contents: read
 
 jobs:
-  phase-zero:
-    name: Documentação e scripts PowerShell
-    runs-on: ubuntu-latest
+  ingestion:
+    name: Ingestão (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Obter arquivos
         uses: actions/checkout@v7
-      - name: Verificar fase 0
+      - name: Preparar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14.2'
+          architecture: x64
+      - name: Preparar ambiente isolado
         shell: pwsh
-        run: ./scripts/Verify.ps1
+        run: ./scripts/Setup.ps1 -Interpreter (Get-Command python).Source
+      - name: Verificar arquivos, ingestão e cálculos
+        shell: pwsh
+        run: ./scripts/Test.ps1
+      - name: Executar demonstração duas vezes
+        shell: pwsh
+        run: |
+          ./scripts/Demo.ps1
+          ./scripts/Demo.ps1

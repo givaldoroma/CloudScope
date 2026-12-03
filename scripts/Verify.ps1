@@ -8,7 +8,11 @@ try {
         'README.md', 'LICENSE', 'CHANGELOG.md', '.gitignore', '.gitattributes',
         'docs/ROADMAP.md', 'docs/ARCHITECTURE.md', 'docs/DATA.md',
         'docs/DIAGNOSTICO.md', 'docs/GITHUB.md', 'docs/TROUBLESHOOTING.md',
-        'scripts/Diagnose.ps1', 'scripts/Common.ps1', '.github/workflows/checks.yml'
+        'scripts/Diagnose.ps1', 'scripts/Common.ps1', '.github/workflows/checks.yml',
+        'scripts/Setup.ps1', 'scripts/Demo.ps1', 'scripts/Import-Costs.ps1', 'scripts/Test.ps1',
+        'requirements.txt', 'backend/cloudscope_cli.py', 'backend/cloudscope/ingest.py',
+        'backend/cloudscope/demo.py', 'backend/cloudscope/formats.py',
+        'backend/tests/test_ingest.py', 'docs/REPLICATION.md', 'docs/PHASE1-VALIDATION.md'
     )
     foreach ($path in $required) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Arquivo ausente: $path" }
@@ -22,7 +26,8 @@ try {
     }
     $privatePaths = @('.oci/config', '.aws/credentials', '.env', '.env.local',
         'private.pem', 'private.key', 'data/raw/source.csv.gz', 'export.csv',
-        'costs.parquet', 'local.duckdb', 'local.duckdb.wal', 'logs/app.log', '.venv/pyvenv.cfg')
+        'costs.parquet', 'local.duckdb', 'local.duckdb.wal', 'logs/app.log', '.venv/pyvenv.cfg',
+        'private-store/manifest.json', 'private-store/.write.lock')
     foreach ($path in $privatePaths) {
         Invoke-ProjectGit check-ignore --no-index --quiet -- $path
         if ($LASTEXITCODE -ne 0) { throw "Caminho privado sem exclusão: $path" }
@@ -34,6 +39,6 @@ try {
     }
     Invoke-ProjectGit diff --check
     if ($LASTEXITCODE -ne 0) { throw 'Git encontrou problemas no diff.' }
-    Write-Host 'Verificações da fase 0 concluídas.'
+    Write-Host 'Verificações dos arquivos e scripts concluídas.'
 }
 finally { Pop-Location }
