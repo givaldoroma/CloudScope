@@ -1,0 +1,43 @@
+# Credenciais e configuração privada
+.oci/
+.aws/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+secrets*
+config.local.*
+
+# Dados, relatórios e bancos locais (inclusive exportações)
+/data/
+/exports/
+/reports/
+*.csv
+*.csv.gz
+*.parquet
+*.duckdb*
+*.db
+*.sqlite*
+*.xlsx
+
+# Ferramentas, dependências e arquivos gerados
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+coverage/
+*.log
+/logs/
+/tmp/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

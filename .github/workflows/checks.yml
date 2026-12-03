@@ -1,0 +1,20 @@
+name: Verificações
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phase-zero:
+    name: Documentação e scripts PowerShell
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter arquivos
+        uses: actions/checkout@v7
+      - name: Verificar fase 0
+        shell: pwsh
+        run: ./scripts/Verify.ps1

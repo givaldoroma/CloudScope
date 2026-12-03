@@ -1,0 +1,39 @@
+# Diagnóstico da fase 0
+
+Data de referência: 03/12/2026. Consulta local sem instalação de ferramentas ou coleta de dados OCI.
+
+| Item | Observado |
+| --- | --- |
+| Pasta inicial | Repositório Git vazio; apenas `.git` presente |
+| Git | 2.51.0.windows.1 |
+| Branch inicial | `master`, sem commits |
+| Nome/e-mail de autoria | Inicialmente ausentes; configurados localmente com os valores escolhidos pelo responsável |
+| Remoto | Conectado a `https://github.com/givaldoroma/CloudScope.git` |
+| GitHub CLI | 2.101.0; autenticação ativa no GitHub |
+| Repositório de destino | Na segunda consulta, encontrado privado com commit inicial `53e6a13`; responsável confirmou publicação pública |
+| PowerShell | 7.6.9 |
+| Política de execução | RemoteSigned em LocalMachine; sem alteração |
+| Python | 3.14.2, executável pelo launcher `py -3.14` |
+| pip | 25.3 associado ao Python 3.14 |
+| Comando `python` | Atalho WindowsApps sem interpretador funcional por esse comando |
+| Node.js | 22.13.1 |
+| npm | 10.9.2 |
+| OCI CLI | 3.65.0; somente versão consultada |
+
+## Compatibilidade e seleção de versões
+
+As versões acima foram observadas, não escolhidas como uma matriz já testada da aplicação. A documentação oficial consultada indica linhas LTS de Node.js e manutenção da linha Python 3.14. A seleção e fixação de React, TypeScript, FastAPI, DuckDB e bibliotecas de Parquet ocorrerão na implementação, após verificar compatibilidade com o ambiente. Nenhuma dessas bibliotecas foi instalada nesta fase. Não é necessário atualizar ferramentas para verificar a documentação.
+
+- [Ciclo de versões Node.js](https://nodejs.org/en/about/previous-releases)
+- [Versões Python](https://www.python.org/downloads/)
+- [GitHub Pages e hospedagem estática](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+
+## Problema do Git nesta sessão
+
+O processo recebeu `GIT_CONFIG_COUNT` e valores de configuração sem as chaves `GIT_CONFIG_KEY_n`. Git retorna `missing config key GIT_CONFIG_KEY_0`. A consulta funcionou com o contador temporariamente desativado no processo filho. Configurações globais, registro do Windows e credenciais não foram alterados. O helper dos scripts aplica esse contorno somente quando detecta a configuração incompleta e restaura o ambiente ao terminar.
+
+## Verificação desta entrega
+
+Os scripts de diagnóstico e verificação foram executados localmente. A verificação cobre os documentos obrigatórios, sintaxe PowerShell e amostras de caminhos que devem ser ignorados pelo Git. Não há testes de ingestão/API/interface porque esses componentes ainda não existem. A execução hospedada pode ser acompanhada na aba Actions após o envio desta base.
+
+O acesso Git HTTPS falhou dentro do processo restrito ao tentar iniciar o helper de autenticação. A consulta funcionou em execução autorizada fora dessa restrição, usando o helper do GitHub CLI sem expor tokens. O histórico remoto foi incorporado como base, preservando o commit inicial. A branch local passa a ser `main`.
