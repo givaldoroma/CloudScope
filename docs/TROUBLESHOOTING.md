@@ -28,6 +28,10 @@ Consulte `docs/DATA.md`: o perfil exige nomes exatos de cabeçalho, UTF-8, ponto
 
 Esta versão carrega um arquivo por vez e limita a entrada a 32 MiB descompactados/100.000 registros. Não foi dimensionada para relatórios grandes. Planeje uma evolução com processamento em lotes antes de usar fontes maiores; não remova o limite sem revisar o uso de memória e os testes.
 
+## CI não encontra Python 3.14.2 em Ubuntu 26.04
+
+O alias ubuntu-latest pode mudar de sistema. O Python fixado nesta entrega não estava disponível para Ubuntu 26.04 na primeira execução da fase 1. A matriz passou a usar explicitamente Ubuntu 24.04 e Windows Server 2025, mantendo a versão do interpretador definida para o teste.
+
 ## Bloqueio `.write.lock` após interrupção
 
 Primeiro confirme que nenhuma importação está em execução. O bloqueio impede dois escritores de publicarem ao mesmo tempo; não o remova enquanto outro processo estiver ativo. Após confirmar uma interrupção, remova somente o arquivo `.write.lock` da base afetada pelo Explorador e repita a importação. Não apague `manifest.json` ou Parquets para tentar destravar. Arquivos não referenciados pelo manifesto ficam fora das consultas.

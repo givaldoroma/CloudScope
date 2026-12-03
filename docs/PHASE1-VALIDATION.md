@@ -18,7 +18,7 @@
 
 ## Ambiente
 
-Referência local: Windows, PowerShell 7.6.9, Python 3.14.2 x64 e DuckDB 2.0.1. Dependência instalada somente na `.venv`. Os 22 testes de ingestão e cálculos passaram localmente. A CI executa os scripts no Windows e Linux com Python 3.14.2, sem credenciais OCI; consulte o resultado da revisão em Actions.
+Referência local: Windows, PowerShell 7.6.9, Python 3.14.2 x64 e DuckDB 2.0.1. Dependência instalada somente na `.venv`. Os 22 testes de ingestão e cálculos passaram localmente. A CI usa Windows Server 2025 e Ubuntu 24.04 com Python 3.14.2, sem credenciais OCI; consulte o resultado da revisão em Actions. As imagens do sistema têm versão fixada porque Ubuntu 26.04, selecionado por ubuntu-latest na primeira execução, não oferece esse patch do Python.
 
 O esquema foi definido após consulta à documentação oficial OCI e inspeção do cabeçalho e primeiras linhas do exemplo fictício. Nenhum CSV real foi fornecido. O perfil restrito não representa certificação para qualquer relatório Oracle.
 
