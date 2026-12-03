@@ -12,6 +12,8 @@ O objetivo inicial é transformar relatórios de custos em informações que pos
 
 **Versionamento:** autoria configurada como Givaldo Neto e repositório conectado a [givaldoroma/CloudScope](https://github.com/givaldoroma/CloudScope), preservando o commit inicial existente. A base da fase 0 é a entrega desta publicação; a situação das verificações hospedadas aparece na aba Actions.
 
+**Fase 0:** ambiente diagnosticado, documentação e scripts verificados e publicação autorizada. A autenticação GitHub já inclui a permissão `workflow`; acompanhe os envios e resultados na aba Actions.
+
 **Planejado:** geração dos exemplos, importador, API, dashboard e demonstração pública. Ainda não há aplicação para iniciar, screenshot de dashboard ou link de demonstração.
 
 ## Como verificar esta entrega
