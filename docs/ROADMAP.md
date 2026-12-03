@@ -4,7 +4,7 @@ Cada fase termina com documentação atualizada e uma entrega verificável. Some
 
 | Fase | Objetivo e entrega concreta | Verificação de conclusão | Estado |
 | --- | --- | --- | --- |
-| 0 | Diagnosticar ambiente, proteger arquivos locais, documentar e conectar GitHub | Scripts locais aprovados, autor confirmado, commit e push conferidos | Base local verificada, autoria e remoto configurados; autorização `workflow` concluída |
+| 0 | Diagnosticar ambiente, proteger arquivos locais, documentar e conectar GitHub | Scripts locais aprovados, autor confirmado, commit e push conferidos | Concluída: base publicada; resultados das verificações disponíveis no Actions |
 | 1 | Gerar exemplo reproduzível e importar CSV/CSV.GZ para Parquet | Totais reconciliados, repetição sem duplicação, erros de validação testados | Planejado |
 | 2 | Consultar via DuckDB/FastAPI e exibir painel React | Total, evolução, serviços, filtros e tabela validados; preparar/iniciar/verificar/encerrar seguindo README | Planejado |
 | 3 | Coletar dados OCI com SDK Python e diagnóstico CLI | Consultas somente leitura com regiões, compartimentos e falhas de acesso identificados | Planejado |
@@ -21,7 +21,7 @@ Cada fase termina com documentação atualizada e uma entrega verificável. Some
 - Comandos atuais: os três passos do README.
 - Verificação: `scripts/Verify.ps1`; após o envio, conferir histórico e execução no GitHub Actions.
 - Documentação: todos os arquivos listados no README.
-- Próximo passo: conferir o envio e o workflow no GitHub; depois inspecionar o esquema da fonte para a fase 1.
+- Próximo passo: iniciar a fase 1 pela inspeção do esquema da fonte e definição do exemplo fictício reproduzível.
 
 ## Limite da primeira versão funcional
 

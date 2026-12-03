@@ -20,6 +20,10 @@ O dashboard é a entrega da fase 2. A fase 0 prepara ambiente, documentação e 
 
 Não desative políticas corporativas. Registre a mensagem de erro sem incluir credenciais. A política observada no diagnóstico permitiu executar os scripts locais.
 
+## Verificação no Linux não encontra `.gitignore`
+
+Arquivos que começam com ponto são ocultos no Linux. Na primeira execução do Actions, `Get-Item` não os leu sem `-Force`, embora o caminho existisse. A leitura do tamanho dos arquivos agora usa `Get-Item -LiteralPath ... -Force`, mantendo a verificação dos documentos também no Linux.
+
 ## Push recusado por falta de permissão `workflow`
 
 O GitHub CLI pode estar autenticado com acesso ao repositório, mas sem permissão para enviar `.github/workflows/checks.yml`. O commit local fica preservado e o envio é recusado. Renovar a autorização com `gh auth refresh --hostname github.com --scopes workflow` e concluir a confirmação no navegador. Depois, revisar o estado local e repetir somente o push; não criar outro commit idêntico nem remover a verificação para contornar a permissão. A primeira tentativa de envio desta base encontrou essa condição.

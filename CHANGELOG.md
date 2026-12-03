@@ -11,3 +11,5 @@
 - Autoria configurada localmente com os valores confirmados pelo responsável.
 - Repositório remoto conectado e histórico inicial preservado na branch `main`.
 - Publicação pública autorizada; esta entrega envia a base documental e o workflow inicial. O status hospedado fica disponível na aba Actions.
+- Commits enviados ao repositório público, preservando o histórico inicial.
+- Corrigida a leitura de arquivos ocultos na verificação PowerShell executada no Linux do GitHub Actions.

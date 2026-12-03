@@ -12,7 +12,7 @@ try {
     )
     foreach ($path in $required) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Arquivo ausente: $path" }
-        if ((Get-Item -LiteralPath $path).Length -eq 0) { throw "Arquivo vazio: $path" }
+        if ((Get-Item -LiteralPath $path -Force).Length -eq 0) { throw "Arquivo vazio: $path" }
     }
     foreach ($script in (Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1')) {
         $tokens = $null

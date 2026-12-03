@@ -37,3 +37,5 @@ O processo recebeu `GIT_CONFIG_COUNT` e valores de configuração sem as chaves 
 Os scripts de diagnóstico e verificação foram executados localmente. A verificação cobre os documentos obrigatórios, sintaxe PowerShell e amostras de caminhos que devem ser ignorados pelo Git. Não há testes de ingestão/API/interface porque esses componentes ainda não existem. A execução hospedada pode ser acompanhada na aba Actions após o envio desta base.
 
 O acesso Git HTTPS falhou dentro do processo restrito ao tentar iniciar o helper de autenticação. A consulta funcionou em execução autorizada fora dessa restrição, usando o helper do GitHub CLI sem expor tokens. O histórico remoto foi incorporado como base, preservando o commit inicial. A branch local passa a ser `main`.
+
+Os commits foram enviados ao repositório público. A primeira execução do Actions encontrou uma diferença do PowerShell no Linux: `Get-Item` precisa de `-Force` para ler arquivos ocultos como `.gitignore`. O script foi corrigido para funcionar nesse ambiente; o histórico das execuções fica preservado no Actions.
