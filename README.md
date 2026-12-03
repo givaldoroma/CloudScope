@@ -1,75 +1,87 @@
 # CloudScope
 
-Projeto de análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), desenvolvido também como portfólio profissional.
+Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI). Portfólio desenvolvido em fases, com conhecimento de infraestrutura/cloud e implementação assistida por IA.
 
-O objetivo inicial é transformar relatórios de custos em informações que possam ser filtradas e conferidas com a fonte. A primeira aplicação funcionará localmente, com dados inteiramente fictícios e sem credenciais OCI.
+## Estado real da entrega
 
-## Estado da entrega
+**Fase 0 concluída:** ambiente diagnosticado, Git/GitHub configurados, documentação e exclusões de arquivos privados.
 
-**Implementado:** base documental, exclusões de arquivos privados, scripts de diagnóstico e verificação e definição da automação inicial.
+**Fase 1 implementada e testada localmente:** geração de dados fictícios reproduzíveis, inspeção de CSV/CSV.GZ, validação de um perfil restrito do formato proprietário OCI, conversão para Parquet e consulta de totais com DuckDB. Reimportar o mesmo conteúdo não duplica consumo. Valores são reconciliados por moeda e preservados como decimais.
 
-**Testado:** consulte [diagnóstico da fase 0](docs/DIAGNOSTICO.md). As verificações locais não representam execução no GitHub Actions.
+O exemplo contém **84 registros e USD 1.333,50**, de 05 a 11/01/2026. São apenas os intervalos presentes no arquivo; não representa cobertura horária completa. As execuções hospedadas ficam em [GitHub Actions](https://github.com/givaldoroma/CloudScope/actions).
 
-**Versionamento:** autoria configurada como Givaldo Neto e repositório conectado a [givaldoroma/CloudScope](https://github.com/givaldoroma/CloudScope), preservando o commit inicial existente. A base da fase 0 é a entrega desta publicação; a situação das verificações hospedadas aparece na aba Actions.
+**Planejado:** API FastAPI e dashboard React/TypeScript (fase 2), coleta OCI (fase 3) e demais módulos. Não há dashboard, servidor ou site no GitHub Pages nesta entrega.
 
-**Fase 0:** ambiente diagnosticado, documentação e scripts verificados e publicação autorizada. A autenticação GitHub já inclui a permissão `workflow`; acompanhe os envios e resultados na aba Actions.
+## Executar o teste local no PowerShell
 
-**Planejado:** geração dos exemplos, importador, API, dashboard e demonstração pública. Ainda não há aplicação para iniciar, screenshot de dashboard ou link de demonstração.
+Pré-requisitos: Git, PowerShell e Python **3.14 de 64 bits** com launcher `py` (referência testada: 3.14.2). A primeira preparação precisa de internet para instalar somente **DuckDB 2.0.1**, fixado em `requirements.txt`. Não precisa de Node.js, credenciais nem acesso OCI nesta fase. Não execute como administrador.
 
-## Como verificar esta entrega
+Na pasta do projeto, execute um passo por vez. Neste computador:
 
-No PowerShell, execute os blocos abaixo. Não é necessário instalar dependências nesta fase.
-
-1. Entre na pasta do projeto:
+1. **Preparar** — cria/reutiliza a `.venv`, um ambiente Python isolado:
 
 ```powershell
 Set-Location 'C:\Users\Givaldo\Documents\ChatGPT\CloudScope'
+.\scripts\Setup.ps1
 ```
 
-Resultado esperado: os próximos comandos serão executados na pasta CloudScope.
+Resultado esperado: `DuckDB: 2.0.1` e `Ambiente da fase 1 preparado`. Não precisa ativar a `.venv` nem editar arquivos.
 
-2. Execute o diagnóstico, que informa versões e pré-requisitos sem instalar ferramentas:
+2. **Executar a demonstração** — gera CSV/CSV.GZ fictícios, inspeciona, importa ambos e consulta os resultados:
 
 ```powershell
-.\scripts\Diagnose.ps1
+.\scripts\Demo.ps1
 ```
 
-Resultado esperado: versões das ferramentas, situação da identidade Git e avisos sobre pendências. Nenhum token, chave ou conteúdo de credencial é exibido.
+Resultado esperado no resumo: `rows: 84`, `totals: {"USD": "1333.50000000"}` e `kind: "synthetic"`. O segundo arquivo retorna `already_imported`. Repetir o script mantém 84 registros.
 
-3. Verifique os arquivos e as exclusões de dados privados:
+3. **Verificar** — confere arquivos, sintaxe dos scripts e testes de ingestão/cálculos:
 
 ```powershell
-.\scripts\Verify.ps1
+.\scripts\Test.ps1
 ```
 
-Resultado esperado: `Verificações da fase 0 concluídas.` Falhas encerram o script com erro.
+Resultado esperado: testes com `OK` e `Verificações e testes da fase 1 concluídos`. Os testes usam diretórios temporários e não alteram a base da demonstração.
 
-## Git e GitHub
+**Encerrar:** não há serviço em segundo plano. Todos os processos terminam ao concluir cada comando; nenhuma porta fica aberta.
 
-Git registra o histórico do projeto no computador. GitHub hospeda o repositório e oferece ferramentas de colaboração. GitHub Actions executa verificações e, futuramente, a publicação automática.
+## Repetir no ambiente do cliente
 
-Veja o [guia Git/GitHub](docs/GITHUB.md), que separa a configuração inicial do ciclo cotidiano. Não cole tokens ou chaves privadas no chat.
+Siga o [roteiro de reprodução pelo Git](docs/REPLICATION.md), que começa em uma cópia limpa e ensina a registrar o commit exato do teste. Código, dados locais e credenciais têm ciclos separados. Primeiro reproduza o exemplo fictício; um CSV real depende de inspeção do relatório e das limitações do perfil suportado.
 
-## Arquitetura prevista
+CSV/CSV.GZ, Parquet, bancos, exportações, credenciais e `data/` ficam fora do Git. Publicamos somente o gerador, código e testes.
 
-CSV ou CSV.GZ → validação → Parquet → consultas DuckDB → API FastAPI → painel React/TypeScript.
+## Formato e limites
 
-Parquet é um formato de arquivo adequado à análise de colunas. DuckDB é o mecanismo que consultará esses arquivos. A demonstração no GitHub Pages será estática, com dados fictícios, e funcionará sem a API Python.
+- Suportado: **oci-proprietary-v1**, perfil restrito descrito em [DATA](docs/DATA.md). FOCUS é identificado e recusado. Relatórios reais ainda exigem validação específica.
+- Apenas `cost/myCost` é agregado; custo atribuído de PDB e overage não são somados novamente.
+- Uma origem, tenancy e tipo por base local. Moedas diferentes têm totais separados.
+- Correções marcadas pela fonte e referências conflitantes recusam o arquivo inteiro; não se presume substituição ou soma.
+- Sem dados retorna `no_data` e valores nulos. Não há completude presumida nem projeções.
+- Limite: 32 MiB descompactados e 100.000 registros por arquivo; armazenamento local, um escritor por vez.
+
+## Arquitetura
+
+CSV/CSV.GZ → validação Python → Parquet imutável + manifesto → consultas DuckDB em memória.
+
+O manifesto lista os arquivos ativos. DuckDB consulta Parquet diretamente: não existe uma segunda cópia persistente dos fatos em banco. A API e o painel usarão essa base na fase 2.
 
 ## Documentação
 
-- [Fases e critérios de conclusão](docs/ROADMAP.md)
+- [Reprodução em outro computador e teste com cliente](docs/REPLICATION.md)
+- [Evidências da fase 1](docs/PHASE1-VALIDATION.md)
+- [Roteiro das fases](docs/ROADMAP.md)
 - [Arquitetura e decisões](docs/ARCHITECTURE.md)
-- [Origem e regras dos dados](docs/DATA.md)
-- [Ambiente e versões observadas](docs/DIAGNOSTICO.md)
-- [Git, publicação e portfólio](docs/GITHUB.md)
+- [Esquema, origem e significado dos dados](docs/DATA.md)
+- [Ambiente e versões](docs/DIAGNOSTICO.md)
+- [Git/GitHub e pull requests](docs/GITHUB.md)
 - [Problemas conhecidos](docs/TROUBLESHOOTING.md)
-- [Registro das mudanças](CHANGELOG.md)
+- [Mudanças](CHANGELOG.md)
 
-## Participação e resultados
+Git registra o histórico local; GitHub hospeda o repositório; GitHub Actions executa testes sem credenciais OCI no Windows e Linux. A futura demonstração no Pages será estática e independente da API Python.
 
-O responsável pelo projeto define os requisitos de infraestrutura e cloud, valida a interpretação dos custos e acompanha as decisões técnicas. A implementação é assistida por IA e deve ser revisada e verificada a cada fase. Não há resultados de economia medidos nesta entrega.
+O responsável pelo projeto define requisitos de infraestrutura/cloud, valida a interpretação dos custos e acompanha decisões técnicas. Não há economia financeira medida nem validação em cliente nesta entrega. Capturas do dashboard e link de demonstração serão adicionados quando existirem.
 
 ## Licença
 
-O código original deste projeto usa a [licença MIT](LICENSE). Dependências futuras terão suas próprias licenças. Dados reais de clientes ou organizações não fazem parte do portfólio.
+Código original sob [MIT](LICENSE). Dados reais de clientes não fazem parte do portfólio.

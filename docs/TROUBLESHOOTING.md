@@ -14,7 +14,23 @@ Escolha o nome que deseja tornar público e, se preferir, o endereço noreply ex
 
 ## Ainda não consigo abrir o dashboard
 
-O dashboard é a entrega da fase 2. A fase 0 prepara ambiente, documentação e versionamento; não oferece aplicação executável nem demonstração publicada.
+O dashboard é a entrega da fase 2. A fase 1 oferece ingestão e consulta local por scripts de linha de comando; não há interface gráfica ou site publicado ainda. Use `scripts/Demo.ps1` para executar o teste atual.
+
+## Preparação ou testes sem acesso à pasta temporária
+
+Durante a implementação assistida, o ambiente restrito bloqueou diretórios temporários do Python, afetando `ensurepip` e os testes. A execução foi feita com autorização fora dessa restrição, sem instalar ferramentas globais. No computador do usuário, execute os scripts normalmente, sem administrador; se uma política corporativa bloquear a pasta temporária, siga as orientações de TI, sem desativar a política.
+
+## Importação recusada por formato ou correção
+
+Consulte `docs/DATA.md`: o perfil exige nomes exatos de cabeçalho, UTF-8, ponto decimal, datas com fuso e indicadores explícitos. FOCUS é detectado, mas não importado. Correções e referências divergentes recusam o lote inteiro, preservando o manifesto anterior. Não remova o indicador ou troque referências para forçar a importação; valide a regra da fonte antes de ampliar o perfil.
+
+## Arquivo maior que o limite inicial
+
+Esta versão carrega um arquivo por vez e limita a entrada a 32 MiB descompactados/100.000 registros. Não foi dimensionada para relatórios grandes. Planeje uma evolução com processamento em lotes antes de usar fontes maiores; não remova o limite sem revisar o uso de memória e os testes.
+
+## Bloqueio `.write.lock` após interrupção
+
+Primeiro confirme que nenhuma importação está em execução. O bloqueio impede dois escritores de publicarem ao mesmo tempo; não o remova enquanto outro processo estiver ativo. Após confirmar uma interrupção, remova somente o arquivo `.write.lock` da base afetada pelo Explorador e repita a importação. Não apague `manifest.json` ou Parquets para tentar destravar. Arquivos não referenciados pelo manifesto ficam fora das consultas.
 
 ## Scripts bloqueados por política da organização
 
