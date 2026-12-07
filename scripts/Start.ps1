@@ -1,4 +1,4 @@
-#requires -Version 7.0
+﻿#requires -Version 5.1
 param([string]$Store = 'data/demo/store', [ValidateRange(1024, 65535)][int]$Port = 8000)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Common.ps1')
@@ -33,7 +33,7 @@ try {
     for ($attempt = 0; $attempt -lt 30; $attempt++) {
         if ($server.HasExited) { throw 'O servidor encerrou ao iniciar. Confira .runtime/server.stderr.log; a porta pode estar em uso.' }
         try {
-            $health = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/health" -TimeoutSec 2 -NoProxy
+            $health = Get-CloudScopeHealth -Port $Port
             if ($health.instance_id -eq $instance) { $ready = $true; break }
         }
         catch { }

@@ -76,3 +76,19 @@ jobs:
           }
           finally { ./scripts/Stop.ps1 }
           ./scripts/Stop.ps1
+      - name: Compatibilidade com Windows PowerShell 5.1
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./scripts/Setup.ps1 -Interpreter (Get-Command python).Source
+          ./scripts/Test.ps1 -BackendOnly
+          . ./scripts/Common.ps1
+          try {
+            ./scripts/Start.ps1 -Port 8018
+            $health = Get-CloudScopeHealth -Port 8018
+            if ($health.application -ne 'CloudScope') { throw 'Aplicação não respondeu no PowerShell 5.1.' }
+            ./scripts/Start.ps1 -Port 8018
+          }
+          finally { ./scripts/Stop.ps1 }
+          ./scripts/Stop.ps1

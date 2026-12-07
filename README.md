@@ -16,9 +16,9 @@ O exemplo contém **84 registros inteiramente fictícios e USD 1.333,50**, de 05
 
 [Captura do layout móvel](docs/screenshots/mobile.jpg). As imagens representam somente o exemplo fictício interno.
 
-## Aplicação completa local — Windows e PowerShell 7+
+## Aplicação completa local — Windows PowerShell 5.1 ou PowerShell 7
 
-Pré-requisitos: Git, Python 3.14 de 64 bits com launcher `py`, Node.js 22.12 ou superior e npm. Referências locais: Python 3.14.2, Node 22.13.1 e PowerShell 7.6.9. A preparação usa internet, instala bibliotecas somente na `.venv`/`frontend/node_modules` e compila a interface. Não instala ferramentas globais, não exige administrador e não precisa de OCI.
+Pré-requisitos: Git, Python 3.14 de 64 bits com launcher `py`, Node.js 22.12 ou superior e npm. Os scripts funcionam no Windows PowerShell 5.1 nativo e no PowerShell 7; não é necessário trocar o terminal. Referências locais: Python 3.14.2, Node 22.13.1, Windows PowerShell 5.1.26100.9818 e PowerShell 7.6.9. A preparação usa internet, instala bibliotecas somente na `.venv`/`frontend/node_modules` e compila a interface. Não instala ferramentas globais, não exige administrador e não precisa de OCI.
 
 Na primeira execução, três passos:
 

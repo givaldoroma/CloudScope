@@ -1,5 +1,7 @@
 # Diagnóstico da fase 0
 
+Correção 0.2.1: o terminal usado pelo responsável foi confirmado como Windows PowerShell 5.1.26100.9818, enquanto o diagnóstico inicial pelo agente usava PowerShell 7.6.9. Os scripts passaram a suportar ambas as versões; a exigência de 7 em Start/Stop foi removida e a consulta HTTP de saúde ficou compatível com 5.1. Nenhuma ferramenta global ou política de execução foi alterada.
+
 Data de referência: 03/12/2026. Consulta local sem instalação de ferramentas ou coleta de dados OCI.
 
 Atualização da fase 1: criada `.venv` local e instalado **DuckDB 2.0.1** (única dependência). Python e demais ferramentas do sistema foram reaproveitados, sem atualização global. A versão de referência Python 3.14.2 está em `.python-version`; a CI usa essa versão explicitamente. O script de preparação aceita a série 3.14.

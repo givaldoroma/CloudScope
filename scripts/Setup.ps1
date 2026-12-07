@@ -1,4 +1,4 @@
-param([string]$Interpreter, [switch]$BackendOnly)
+﻿param([string]$Interpreter, [switch]$BackendOnly)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Common.ps1')
 $root = Split-Path $PSScriptRoot -Parent
@@ -19,8 +19,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Falha ao criar .venv. Consulte docs/TROUBLESHOOTING.md.' }
     }
     $python = Get-ProjectPython
-    & $python -c 'import sys; assert sys.version_info[:2] == (3, 14), "Use Python 3.14 nesta entrega"'
-    if ($LASTEXITCODE -ne 0) { throw 'Esta entrega foi preparada para Python 3.14.' }
+    $pythonVersion = & $python --version
+    if ($LASTEXITCODE -ne 0 -or $pythonVersion -notmatch '^Python 3\.14\.') { throw 'Esta entrega foi preparada para Python 3.14.' }
     & $python -m pip --version
     if ($LASTEXITCODE -ne 0) {
         & $python -m ensurepip --upgrade
@@ -28,14 +28,16 @@ try {
     }
     & $python -m pip install --only-binary=:all: --disable-pip-version-check --no-cache-dir -r requirements.lock.txt
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar as dependências fixadas em requirements.txt.' }
-    & $python -c 'import duckdb; print("DuckDB:", duckdb.__version__)'
+    $duckdbVersion = & $python -c 'import duckdb; print(duckdb.__version__)'
     if ($LASTEXITCODE -ne 0) { throw 'DuckDB não pôde ser carregado.' }
+    Write-Host "DuckDB: $duckdbVersion"
     if (-not $BackendOnly) {
         if (-not (Get-Command node -ErrorAction SilentlyContinue) -or -not (Get-Command npm -ErrorAction SilentlyContinue)) {
             throw 'Node.js e npm ausentes. Instale uma versão LTS compatível (Node 22.12 ou superior) antes de preparar o painel.'
         }
-        & node -e 'const [major,minor]=process.versions.node.split(".").map(Number); if(major<22 || (major===22 && minor<12)) process.exit(1)'
-        if ($LASTEXITCODE -ne 0) { throw 'Use Node.js 22.12 ou superior.' }
+        $nodeVersion = & node --version
+        if ($LASTEXITCODE -ne 0 -or $nodeVersion -notmatch '^v(\d+)\.(\d+)\.') { throw 'Não foi possível identificar a versão do Node.js.' }
+        if ([int]$Matches[1] -lt 22 -or ([int]$Matches[1] -eq 22 -and [int]$Matches[2] -lt 12)) { throw 'Use Node.js 22.12 ou superior.' }
         Push-Location (Join-Path $root 'frontend')
         try {
             & npm ci --ignore-scripts --no-fund

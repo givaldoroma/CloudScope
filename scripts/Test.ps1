@@ -1,4 +1,4 @@
-param([switch]$BackendOnly)
+﻿param([switch]$BackendOnly)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Common.ps1')
 $root = Split-Path $PSScriptRoot -Parent
