@@ -1,5 +1,15 @@
 # Registro de mudanças
 
+## 2026-12-07 — 0.2.0: API e dashboard de custos
+
+- API FastAPI somente leitura com filtros parametrizados, fotografia consistente, paginação e metadados de origem/cobertura.
+- Dashboard React/TypeScript com indicadores, evolução, serviços, filtros, busca, detalhes e exportação CSV de todas as páginas filtradas.
+- Precisão decimal preservada e moedas isoladas; modo estático usa BigInt para somas.
+- Scripts para preparar, iniciar, verificar e encerrar a aplicação em loopback, com controle da instância.
+- Build público separado da API, gerado exclusivamente do exemplo fictício interno.
+- Dependências fixadas em locks; testes de ingestão/API e frontend, dois builds e ciclo de início/encerramento na CI Windows/Linux.
+- Roteiro de reprodução pelo Git e documentação atualizados. Integração OCI real permanece na fase 3.
+
 ## 2026-12-03 — Fase 1: ingestão local de custos
 
 - Exemplo fictício reproduzível com 84 registros, três serviços, duas regiões e dois compartimentos; total USD 1333.50000000.

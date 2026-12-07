@@ -1,0 +1,60 @@
+name: Publicar demonstração
+
+on:
+  workflow_run:
+    workflows: ['Verificações']
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14.2'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.13.1'
+      - name: Preparar coletor local sem dados reais
+        shell: pwsh
+        run: ./scripts/Setup.ps1 -BackendOnly -Interpreter (Get-Command python).Source
+      - name: Gerar exclusivamente o exemplo fictício público
+        run: ./.venv/bin/python backend/export_demo.py
+      - name: Instalar, testar e compilar demonstração estática
+        working-directory: frontend
+        run: |
+          npm ci --ignore-scripts --no-fund
+          npm test
+          npm run build:demo
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist-demo
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v5

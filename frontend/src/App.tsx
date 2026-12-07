@@ -8,6 +8,7 @@ const palette = ['#188b76', '#7486df', '#bc99da', '#d2ad5c', '#5fadc2'];
 const dateLabel = (value: string, options: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short' }) =>
   new Date(value.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('pt-BR', { ...options, timeZone: 'UTC' });
 const serviceIcon = (service: string): IconName => service === 'Database' ? 'database' : service === 'Compute' ? 'cloud' : 'rows';
+const plural = (count: number | undefined, singular: string, multiple: string) => count === 1 ? singular : multiple;
 
 function Evolution({ daily, currency }: { daily: Dashboard['daily']; currency: string }) {
   const [hover, setHover] = useState<number | null>(null);
@@ -161,8 +162,8 @@ export default function App() {
         : <div className={loading ? 'dashboard-content is-loading' : 'dashboard-content'} aria-busy={loading}>
           <section className="metrics" aria-label="Indicadores de custos">
             <Metric title="Custo total do período" value={money(stats?.total, currency)} detail={stats?.rows ? `${currency} · custo importado` : 'Sem registros para este recorte'} icon="wallet" color="green" featured />
-            <Metric title="Média por dia com registros" value={money(mean(stats?.total, stats?.days_with_records ?? 0), currency)} detail={`${stats?.days_with_records ?? '—'} dias com registros · sem projeção`} icon="calendar" color="blue" />
-            <Metric title="Serviços no recorte" value={stats ? String(stats.service_count) : '—'} detail={`${stats?.region_count ?? '—'} regiões informadas · ${stats?.compartment_count ?? '—'} compartimentos`} icon="cloud" color="purple" />
+            <Metric title="Média por dia com registros" value={money(mean(stats?.total, stats?.days_with_records ?? 0), currency)} detail={`${stats?.days_with_records ?? '—'} ${plural(stats?.days_with_records, 'dia com registros', 'dias com registros')} · sem projeção`} icon="calendar" color="blue" />
+            <Metric title="Serviços no recorte" value={stats ? String(stats.service_count) : '—'} detail={`${stats?.region_count ?? '—'} ${plural(stats?.region_count, 'região informada', 'regiões informadas')} · ${stats?.compartment_count ?? '—'} ${plural(stats?.compartment_count, 'compartimento', 'compartimentos')}`} icon="cloud" color="purple" />
             <Metric title="Registros de custos" value={stats ? stats.rows.toLocaleString('pt-BR') : '—'} detail="Linhas validadas · sem duplicação" icon="rows" color="gold" />
           </section>
 

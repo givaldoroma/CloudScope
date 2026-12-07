@@ -1,3 +1,4 @@
+#requires -Version 7.0
 param([string]$Store = 'data/demo/store', [ValidateRange(1024, 65535)][int]$Port = 8000)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Common.ps1')

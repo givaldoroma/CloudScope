@@ -40,26 +40,12 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '22.13.1'
-      - name: Resolver dependências do frontend para a entrega
+      - name: Instalar frontend com versões fixadas
         working-directory: frontend
         shell: pwsh
         run: |
-          npm install --ignore-scripts --no-fund --cache ../.runtime/npm-cache
+          npm ci --ignore-scripts --no-fund
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar dependências.' }
-          node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json')); for(const group of ['dependencies','devDependencies']) for(const key of Object.keys(p[group])) p[group][key]=JSON.parse(fs.readFileSync('node_modules/'+key+'/package.json')).version; fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
-          npm install --package-lock-only --ignore-scripts --no-fund --cache ../.runtime/npm-cache
-          if ($LASTEXITCODE -ne 0) { throw 'Falha ao fixar dependências.' }
-      - name: Artefato temporário para verificação local com integridade
-        if: matrix.os == 'windows-2025'
-        uses: actions/upload-artifact@v7
-        with:
-          name: frontend-dependencies-windows
-          path: |
-            frontend/package.json
-            frontend/package-lock.json
-            .runtime/npm-cache/_cacache
-          include-hidden-files: true
-          retention-days: 1
       - name: Gerar dados fictícios públicos
         shell: pwsh
         run: ./.venv/${{ runner.os == 'Windows' && 'Scripts/python.exe' || 'bin/python' }} backend/export_demo.py
@@ -73,3 +59,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Falha no build local.' }
           npm run build:demo
           if ($LASTEXITCODE -ne 0) { throw 'Falha no build público.' }
+      - name: Iniciar, consultar e encerrar aplicação completa
+        shell: pwsh
+        run: |
+          try {
+            ./scripts/Start.ps1 -Port 8017
+            $dashboard = Invoke-RestMethod -Uri http://127.0.0.1:8017/api/dashboard -NoProxy
+            if ($dashboard.summary.rows -ne 84 -or $dashboard.summary.total -ne '1333.50000000') { throw 'Resumo HTTP diferente do exemplo.' }
+            $page = Invoke-WebRequest -Uri http://127.0.0.1:8017/ -NoProxy
+            if ($page.StatusCode -ne 200) { throw 'Frontend não disponível.' }
+            ./scripts/Start.ps1 -Port 8017
+          }
+          finally { ./scripts/Stop.ps1 }
+          ./scripts/Stop.ps1
