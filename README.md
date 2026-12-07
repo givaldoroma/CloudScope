@@ -1,87 +1,91 @@
 # CloudScope
 
-Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI). Portfólio desenvolvido em fases, com conhecimento de infraestrutura/cloud e implementação assistida por IA.
+Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional.
 
-## Estado real da entrega
+## Primeira versão funcional — fase 2
 
-**Fase 0 concluída:** ambiente diagnosticado, Git/GitHub configurados, documentação e exclusões de arquivos privados.
+Aplicação local com **React/TypeScript + FastAPI**, usando a ingestão CSV/CSV.GZ → validação → Parquet → DuckDB. Funciona sem credenciais OCI no modo demonstração.
 
-**Fase 1 implementada e testada localmente:** geração de dados fictícios reproduzíveis, inspeção de CSV/CSV.GZ, validação de um perfil restrito do formato proprietário OCI, conversão para Parquet e consulta de totais com DuckDB. Reimportar o mesmo conteúdo não duplica consumo. Valores são reconciliados por moeda e preservados como decimais.
+Disponível: total do período, média por dia com registros, evolução dos custos, custos por serviço, filtros de período UTC/serviço/região/compartimento/moeda, busca literal, tabela paginada, detalhes dos registros e exportação CSV do recorte inteiro. Valores monetários mantêm precisão decimal; moedas nunca são somadas entre si.
 
-O exemplo contém **84 registros e USD 1.333,50**, de 05 a 11/01/2026. São apenas os intervalos presentes no arquivo; não representa cobertura horária completa. As execuções hospedadas ficam em [GitHub Actions](https://github.com/givaldoroma/CloudScope/actions).
+O exemplo contém **84 registros inteiramente fictícios e USD 1.333,50**, de 05 a 11/01/2026. A ingestão é repetível sem duplicação. São apenas os intervalos presentes no arquivo, não uma declaração de cobertura contínua.
 
-**Planejado:** API FastAPI e dashboard React/TypeScript (fase 2), coleta OCI (fase 3) e demais módulos. Não há dashboard, servidor ou site no GitHub Pages nesta entrega.
+[Verificações automatizadas](https://github.com/givaldoroma/CloudScope/actions) · [Detalhes da fase 2](docs/PHASE2.md) · [Roteiro de evolução](docs/ROADMAP.md)
 
-## Executar o teste local no PowerShell
+![Painel CloudScope com dados inteiramente fictícios](docs/screenshots/dashboard.jpg)
 
-Pré-requisitos: Git, PowerShell e Python **3.14 de 64 bits** com launcher `py` (referência testada: 3.14.2). A primeira preparação precisa de internet para instalar somente **DuckDB 2.0.1**, fixado em `requirements.txt`. Não precisa de Node.js, credenciais nem acesso OCI nesta fase. Não execute como administrador.
+[Captura do layout móvel](docs/screenshots/mobile.jpg). As imagens representam somente o exemplo fictício interno.
 
-Na pasta do projeto, execute um passo por vez. Neste computador:
+## Aplicação completa local — Windows e PowerShell 7+
 
-1. **Preparar** — cria/reutiliza a `.venv`, um ambiente Python isolado:
+Pré-requisitos: Git, Python 3.14 de 64 bits com launcher `py`, Node.js 22.12 ou superior e npm. Referências locais: Python 3.14.2, Node 22.13.1 e PowerShell 7.6.9. A preparação usa internet, instala bibliotecas somente na `.venv`/`frontend/node_modules` e compila a interface. Não instala ferramentas globais, não exige administrador e não precisa de OCI.
+
+Na primeira execução, três passos:
+
+1. **Preparar**, na pasta do projeto. Neste computador:
 
 ```powershell
 Set-Location 'C:\Users\Givaldo\Documents\ChatGPT\CloudScope'
 .\scripts\Setup.ps1
 ```
 
-Resultado esperado: `DuckDB: 2.0.1` e `Ambiente da fase 1 preparado`. Não precisa ativar a `.venv` nem editar arquivos.
+Esperado: dependências instaladas conforme os arquivos de versões fixadas, build concluído e `Ambiente preparado`. Não é necessário ativar a `.venv` ou editar configurações.
 
-2. **Executar a demonstração** — gera CSV/CSV.GZ fictícios, inspeciona, importa ambos e consulta os resultados:
+2. **Iniciar** e abrir o endereço informado:
 
 ```powershell
-.\scripts\Demo.ps1
+.\scripts\Start.ps1
 ```
 
-Resultado esperado no resumo: `rows: 84`, `totals: {"USD": "1333.50000000"}` e `kind: "synthetic"`. O segundo arquivo retorna `already_imported`. Repetir o script mantém 84 registros.
+Esperado: `CloudScope iniciado: http://127.0.0.1:8000`. Abra esse endereço no navegador. Por padrão, o script prepara a base fictícia se ela ainda não existir. Iniciar novamente reutiliza a mesma instância. API e interface usam a mesma origem; o servidor aceita conexões somente do próprio computador.
 
-3. **Verificar** — confere arquivos, sintaxe dos scripts e testes de ingestão/cálculos:
+3. **Encerrar**, quando terminar:
+
+```powershell
+.\scripts\Stop.ps1
+```
+
+Esperado: `CloudScope encerrado`. Os dados são preservados; executar novamente informa que não há instância registrada.
+
+## Verificar o resultado
+
+No painel inicial, confira **84 registros** e **US$ 1.333,50**. Selecione 05–06/01/2026, Compute, sa-saopaulo-1 e demo-laboratorio: todos os indicadores e a tabela devem mostrar **2 registros e US$ 21,00**. Limpar os filtros restaura a visão do período disponível. A busca também afeta os indicadores. Detalhes mostram a precisão original; o CSV exporta todas as páginas filtradas.
+
+Para executar as verificações completas, no PowerShell dentro do projeto:
 
 ```powershell
 .\scripts\Test.ps1
 ```
 
-Resultado esperado: testes com `OK` e `Verificações e testes da fase 1 concluídos`. Os testes usam diretórios temporários e não alteram a base da demonstração.
+Esperado: testes Python e TypeScript aprovados, verificação de tipos e os dois builds concluídos. Os testes usam dados fictícios em diretórios temporários. O script pode rodar com o painel aberto. A demonstração de ingestão da fase 1 continua disponível por `scripts/Demo.ps1`.
 
-**Encerrar:** não há serviço em segundo plano. Todos os processos terminam ao concluir cada comando; nenhuma porta fica aberta.
+## Demonstração pública estática
 
-## Repetir no ambiente do cliente
+[Abrir demonstração fictícia](https://givaldoroma.github.io/CloudScope/). O site é atualizado automaticamente após as verificações da versão principal.
 
-Siga o [roteiro de reprodução pelo Git](docs/REPLICATION.md), que começa em uma cópia limpa e ensina a registrar o commit exato do teste. Código, dados locais e credenciais têm ciclos separados. Primeiro reproduza o exemplo fictício; um CSV real depende de inspeção do relatório e das limitações do perfil suportado.
+A publicação do portfólio usa um build separado (`npm run build:demo`) e um snapshot que o gerador cria do zero a partir do exemplo fictício. Funciona sem FastAPI e sem consultas OCI. O workflow de publicação é acionado somente depois da aprovação das verificações da `main`.
 
-CSV/CSV.GZ, Parquet, bancos, exportações, credenciais e `data/` ficam fora do Git. Publicamos somente o gerador, código e testes.
+O modo local nunca troca silenciosamente para a demonstração quando a API falha. Dados reais não são usados no build público. Consulte [a arquitetura](docs/ARCHITECTURE.md) e [o contrato da API](docs/PHASE2.md).
 
-## Formato e limites
+## Reproduzir pelo Git no ambiente do cliente
 
-- Suportado: **oci-proprietary-v1**, perfil restrito descrito em [DATA](docs/DATA.md). FOCUS é identificado e recusado. Relatórios reais ainda exigem validação específica.
-- Apenas `cost/myCost` é agregado; custo atribuído de PDB e overage não são somados novamente.
-- Uma origem, tenancy e tipo por base local. Moedas diferentes têm totais separados.
-- Correções marcadas pela fonte e referências conflitantes recusam o arquivo inteiro; não se presume substituição ou soma.
-- Sem dados retorna `no_data` e valores nulos. Não há completude presumida nem projeções.
-- Limite: 32 MiB descompactados e 100.000 registros por arquivo; armazenamento local, um escritor por vez.
+Siga [REPLICATION](docs/REPLICATION.md): clone o código, registre a revisão usada, recrie as dependências e valide primeiro o exemplo fictício. Para repetir exatamente uma entrega, selecione o commit completo registrado ou a referência de versão publicada. **Código, dados locais e credenciais são tratados separadamente.**
 
-## Arquitetura
+Para usar uma base já importada, encerre a instância demo e inicie com `scripts/Start.ps1 -Store .\data\client\store`. A importação real continua pelo script `Import-Costs.ps1`, com inspeção e classificação explícitas. Ainda não houve validação com CSV real de cliente. Não exponha a API local na rede: esta versão não tem autenticação de aplicação.
 
-CSV/CSV.GZ → validação Python → Parquet imutável + manifesto → consultas DuckDB em memória.
+## Limites e transparência
 
-O manifesto lista os arquivos ativos. DuckDB consulta Parquet diretamente: não existe uma segunda cópia persistente dos fatos em banco. A API e o painel usarão essa base na fase 2.
+- Perfil restrito `oci-proprietary-v1`; FOCUS e correções sinalizadas são recusados. Não há coleta OCI nesta fase.
+- Uma origem/tenancy/tipo por base; moedas isoladas. Nenhuma projeção ou conversão cambial.
+- Dados fictícios, observados e parciais têm identificação própria. Completude não é presumida. Sem registros, custo é nulo; falha de leitura produz erro, nunca consumo zero.
+- `cost/myCost` é o único custo agregado. Não somamos overage ou atribuição de PDB novamente.
+- Limites de ingestão: 32 MiB descompactados/100.000 registros por arquivo, um escritor por vez, armazenamento local.
+- CSVs, Parquets, bases, dados reais, credenciais, logs e processos locais ficam fora do Git.
 
-## Documentação
+## Documentação e participação
 
-- [Reprodução em outro computador e teste com cliente](docs/REPLICATION.md)
-- [Evidências da fase 1](docs/PHASE1-VALIDATION.md)
-- [Roteiro das fases](docs/ROADMAP.md)
-- [Arquitetura e decisões](docs/ARCHITECTURE.md)
-- [Esquema, origem e significado dos dados](docs/DATA.md)
-- [Ambiente e versões](docs/DIAGNOSTICO.md)
-- [Git/GitHub e pull requests](docs/GITHUB.md)
-- [Problemas conhecidos](docs/TROUBLESHOOTING.md)
-- [Mudanças](CHANGELOG.md)
+[Arquitetura](docs/ARCHITECTURE.md) · [Dados](docs/DATA.md) · [API/dashboard](docs/PHASE2.md) · [Reprodução](docs/REPLICATION.md) · [Validação da ingestão](docs/PHASE1-VALIDATION.md) · [Versões](docs/DIAGNOSTICO.md) · [Git/GitHub](docs/GITHUB.md) · [Soluções de problemas](docs/TROUBLESHOOTING.md) · [Mudanças](CHANGELOG.md)
 
-Git registra o histórico local; GitHub hospeda o repositório; GitHub Actions executa testes sem credenciais OCI no Windows e Linux. A futura demonstração no Pages será estática e independente da API Python.
-
-O responsável pelo projeto define requisitos de infraestrutura/cloud, valida a interpretação dos custos e acompanha decisões técnicas. Não há economia financeira medida nem validação em cliente nesta entrega. Capturas do dashboard e link de demonstração serão adicionados quando existirem.
-
-## Licença
+Git registra o histórico; GitHub hospeda o repositório; GitHub Actions executa testes e publicação. O responsável pelo projeto define os requisitos de infraestrutura/cloud, valida a interpretação dos custos e acompanha decisões técnicas; a implementação é assistida por IA. Não há economia financeira medida nem validação em cliente nesta entrega. Inventário, CDB/PDB, créditos e os demais módulos seguem no roteiro.
 
 Código original sob [MIT](LICENSE). Dados reais de clientes não fazem parte do portfólio.

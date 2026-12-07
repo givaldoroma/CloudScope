@@ -14,7 +14,19 @@ Escolha o nome que deseja tornar público e, se preferir, o endereço noreply ex
 
 ## Ainda não consigo abrir o dashboard
 
-O dashboard é a entrega da fase 2. A fase 1 oferece ingestão e consulta local por scripts de linha de comando; não há interface gráfica ou site publicado ainda. Use `scripts/Demo.ps1` para executar o teste atual.
+Na versão 0.2.0, execute `scripts/Setup.ps1` e depois `scripts/Start.ps1`, usando PowerShell 7+. Abra o endereço informado (padrão 127.0.0.1:8000). O modo local depende da API e não muda silenciosamente para dados fictícios em caso de erro. Verifique `.runtime/server.stderr.log` para falhas; os logs ficam fora do Git. Não exponha esse servidor em uma interface de rede.
+
+## npm: UNABLE_TO_VERIFY_LEAF_SIGNATURE
+
+O cliente npm precisa confiar na cadeia TLS da rede. Não use `strict-ssl=false` nem troque o registro para HTTP. Em rede corporativa, a equipe de TI deve orientar a cadeia de certificados aprovada. Uma tentativa temporária com os certificados públicos já confiados pelo Windows não resolveu a cadeia deste ambiente de desenvolvimento. A implementação foi concluída com pacotes oficiais baixados pela CI e instalados localmente de um cache com verificação de integridade; nenhuma configuração global foi alterada. O fluxo normal do projeto permanece `npm ci` por HTTPS.
+
+## Porta ocupada ou instância já iniciada
+
+Repetir Start com a mesma base e porta reutiliza a instância registrada. Para trocar base/porta, encerre com Stop. Se outra aplicação estiver usando a porta, escolha uma porta livre com `Start.ps1 -Port 8010`; não encerre o outro programa automaticamente. Stop compara PID e instante de criação para evitar encerrar um processo que reutilizou o identificador.
+
+## Aviso de depreciação do TestClient
+
+Starlette 1.10 emite aviso sobre a futura transição de httpx para httpx2 no cliente de testes. A versão httpx 0.29.0 está fixada e os testes passam; isso não é uma falha da API em execução. A migração deve ser avaliada junto a uma atualização controlada das dependências, sem esconder falhas de teste.
 
 ## Preparação ou testes sem acesso à pasta temporária
 

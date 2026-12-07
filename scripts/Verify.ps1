@@ -12,7 +12,13 @@ try {
         'scripts/Setup.ps1', 'scripts/Demo.ps1', 'scripts/Import-Costs.ps1', 'scripts/Test.ps1',
         'requirements.txt', 'backend/cloudscope_cli.py', 'backend/cloudscope/ingest.py',
         'backend/cloudscope/demo.py', 'backend/cloudscope/formats.py',
-        'backend/tests/test_ingest.py', 'docs/REPLICATION.md', 'docs/PHASE1-VALIDATION.md'
+        'backend/tests/test_ingest.py', 'docs/REPLICATION.md', 'docs/PHASE1-VALIDATION.md',
+        'requirements.lock.txt', 'requirements-dev.txt', 'backend/cloudscope/analytics.py',
+        'backend/cloudscope/api.py', 'backend/run_server.py', 'backend/export_demo.py',
+        'backend/tests/test_api.py', 'frontend/package.json', 'frontend/package-lock.json',
+        'frontend/src/App.tsx', 'frontend/src/analytics.ts', 'frontend/src/styles.css',
+        'frontend/tests/analytics.test.ts', 'scripts/Start.ps1', 'scripts/Stop.ps1', 'docs/PHASE2.md',
+        '.github/workflows/pages.yml'
     )
     foreach ($path in $required) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Arquivo ausente: $path" }
@@ -27,7 +33,8 @@ try {
     $privatePaths = @('.oci/config', '.aws/credentials', '.env', '.env.local',
         'private.pem', 'private.key', 'data/raw/source.csv.gz', 'export.csv',
         'costs.parquet', 'local.duckdb', 'local.duckdb.wal', 'logs/app.log', '.venv/pyvenv.cfg',
-        'private-store/manifest.json', 'private-store/.write.lock')
+        'private-store/manifest.json', 'private-store/.write.lock', 'frontend/public/demo.json',
+        'frontend/dist/index.html', 'frontend/dist-demo/index.html', '.runtime/server.json')
     foreach ($path in $privatePaths) {
         Invoke-ProjectGit check-ignore --no-index --quiet -- $path
         if ($LASTEXITCODE -ne 0) { throw "Caminho privado sem exclusão: $path" }

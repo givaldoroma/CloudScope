@@ -34,6 +34,10 @@ GitHub Actions usa Python 3.14.2 e executa Setup, Test e Demo duas vezes em Wind
 
 ## Evolução prevista
 
-React/TypeScript consumirá FastAPI na fase 2. A demonstração pública futura no Pages será estática e independente da API. A integração real usará OCI CLI para configuração/diagnóstico e SDK Python para coleta, somente leitura.
+React/TypeScript já consome FastAPI na fase 2, com filtros, indicadores, gráficos, tabela, detalhes e exportação. Veja PHASE2 para o contrato. O frontend compilado é servido pela própria API, sem um segundo servidor Node na execução normal. Uvicorn usa processo único e loopback. Os scripts Start/Stop registram a instância e conferem a criação do processo antes de encerrar.
+
+A demonstração no Pages usa um build separado, com snapshot exclusivamente fictício criado do zero. Não depende da API, não recebe caminhos de base real e faz filtros/somas em oito casas decimais com BigInt. A publicação só ocorre após aprovação das verificações da main, usando exatamente o commit aprovado. A API usa parâmetros SQL e uma fotografia do manifesto por resposta. A tabela é paginada; a exportação de todas as páginas recusa mudança de fotografia durante a operação.
+
+A integração real usará OCI CLI para configuração/diagnóstico e SDK Python para coleta, somente leitura.
 
 Autenticação (quem entra) e IAM (o que essa identidade pode consultar) serão tratados separadamente. Antes de configurar, verificar perfis existentes sem expor valores sensíveis. Credenciais ficam fora do repositório e somente no backend/coletor. Cada módulo documentará fonte/API, políticas, regiões, compartimentos, cobertura e falhas; sem acesso não significa ausência de recursos.

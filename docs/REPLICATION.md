@@ -1,4 +1,14 @@
-# Reproduzir a fase 1 pelo Git
+# Reproduzir o CloudScope pelo Git
+
+## Atualização da fase 2
+
+Além do Python, o dashboard precisa de **Node.js 22.12 ou superior, npm e PowerShell 7+** no Windows. Referência local/CI: Node 22.13.1. Em cópia limpa do Git, `Setup.ps1` agora prepara também o frontend e usa as versões fixadas em `requirements.lock.txt` e `frontend/package-lock.json`.
+
+Para o teste visual, execute na pasta clonada `scripts/Start.ps1` e abra `http://127.0.0.1:8000`; finalize com `scripts/Stop.ps1`. `scripts/Test.ps1` verifica backend, cálculos do frontend, TypeScript e builds. O critério permanece 84 registros e USD 1333.50000000. O recorte Compute/sa-saopaulo-1/demo-laboratorio em 05–06/01/2026 deve retornar 2 registros e USD 21.00000000.
+
+Para a reprodução de uma entrega, registre o commit completo e as versões locais; não copie `node_modules`, `.venv` ou dados de cliente para o Git. A versão 0.1.0 preserva a fase 1 de linha de comando; a versão 0.2.0 acrescenta o dashboard. Uma base real já importada é selecionada explicitamente com `Start.ps1 -Store .\data\client\store`, após encerrar a demo. O servidor é local e não tem autenticação para exposição em rede.
+
+Os passos abaixo continuam válidos para baixar e testar a ingestão; para o ciclo visual completo, siga os três passos do README atualizado.
 
 O Git distribui código e scripts; não distribui credenciais nem bases locais. Primeiro reproduza o teste fictício em uma cópia limpa. Não copie `.venv` entre computadores: recrie-a.
 

@@ -53,6 +53,8 @@ A consulta retorna `coverage=only_imported_intervals` e `complete_through=null`.
 
 ## Fontes dos módulos futuros
 
+Na fase 2, API e painel usam os mesmos Parquets ativos. Os filtros de datas são inclusivos por dia UTC, pelo início de cada intervalo. A média considera somente dias com registros. Todos os indicadores, gráficos, busca e tabela usam o mesmo recorte e uma única moeda. O custo é texto decimal no JSON; o frontend estático calcula com BigInt em oito casas. A conversão em número comum fica restrita à geometria dos gráficos. O CSV exportado preserva oito casas; a tela arredonda apenas a exibição para duas.
+
 Custos: relatórios de custos OCI. Inventário: APIs específicas dos serviços. CDB/PDB: metadados Database separados de eventuais consultas SQL, sem presumir acesso. Métricas: Monitoring. Auditoria: Audit. Segurança: Cloud Guard e APIs correspondentes. Redes: APIs de VCN/sub-redes. Backups e Announcements: serviços próprios. Créditos/contratos: fonte contratual validada ou configuração local identificada.
 
 Rateios por PDB serão estimativas com fórmula, salvo atribuição explícita da fonte. Projeções documentarão saldo inicial, aportes, consumo, vencimentos, moeda e premissas.

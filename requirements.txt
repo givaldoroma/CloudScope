@@ -1,2 +1,4 @@
-# Única dependência da fase 1; sem dependências transitivas.
+# Dependências diretas da aplicação; versões completas em requirements.lock.txt.
 duckdb==2.0.1
+fastapi==0.165.2
+uvicorn==0.56.0

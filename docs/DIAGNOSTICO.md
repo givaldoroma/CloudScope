@@ -4,6 +4,10 @@ Data de referência: 03/12/2026. Consulta local sem instalação de ferramentas 
 
 Atualização da fase 1: criada `.venv` local e instalado **DuckDB 2.0.1** (única dependência). Python e demais ferramentas do sistema foram reaproveitados, sem atualização global. A versão de referência Python 3.14.2 está em `.python-version`; a CI usa essa versão explicitamente. O script de preparação aceita a série 3.14.
 
+Atualização de 07/12/2026, fase 2: Python 3.14.2, DuckDB 2.0.1, FastAPI 0.165.2, Uvicorn 0.56.0 e httpx 0.29.0 (testes); todas as dependências Python resolvidas estão fixadas em `requirements.lock.txt`. Frontend: React/ReactDOM 19.3.1, TypeScript 7.0.2, Vite 8.4.1 e Node.js existente 22.13.1. `frontend/package-lock.json` registra versões e integridades, e o manifesto fixa também os tipos. Sem instalação global de ferramentas.
+
+Referências consultadas: [React](https://react.dev/learn/installation), [Vite](https://vite.dev/guide/), [FastAPI](https://fastapi.tiangolo.com/tutorial/) e os registros oficiais npm/PyPI. O cache npm local retornava metadados antigos ao falhar TLS; as versões atuais foram conferidas no registro oficial e resolvidas pela CI. Os pacotes oficiais verificados foram trazidos em artefato temporário para uma instalação local offline com as integridades do lockfile. Nenhuma validação TLS ou política de segurança foi desativada; o workflow final usa `npm ci` normal.
+
 Fontes oficiais verificadas em 03/12/2026: [Python API DuckDB 2.0](https://duckdb.org/docs/2.0/clients/python/overview), que declara 2.0.1 estável e Python 3.11+, [metadados do pacote](https://pypi.org/project/duckdb/2.0.1/) e [esquema de custos OCI](https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/costusagereportsoverview.htm). A instalação utilizou pacote binário compatível com Windows x64/Python 3.14, sem compilador e sem PyArrow/Pandas.
 
 | Item | Observado |
