@@ -1,4 +1,4 @@
-param([string]$Interpreter)
+param([string]$Interpreter, [switch]$BackendOnly)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Common.ps1')
 $root = Split-Path $PSScriptRoot -Parent
@@ -26,10 +26,27 @@ try {
         & $python -m ensurepip --upgrade
         if ($LASTEXITCODE -ne 0) { throw 'Não foi possível preparar pip na .venv.' }
     }
-    & $python -m pip install --only-binary=:all: --disable-pip-version-check --no-cache-dir -r requirements.txt
+    & $python -m pip install --only-binary=:all: --disable-pip-version-check --no-cache-dir -r requirements.lock.txt
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar as dependências fixadas em requirements.txt.' }
     & $python -c 'import duckdb; print("DuckDB:", duckdb.__version__)'
     if ($LASTEXITCODE -ne 0) { throw 'DuckDB não pôde ser carregado.' }
-    Write-Host 'Ambiente da fase 1 preparado. Próximo comando: .\scripts\Demo.ps1'
+    if (-not $BackendOnly) {
+        if (-not (Get-Command node -ErrorAction SilentlyContinue) -or -not (Get-Command npm -ErrorAction SilentlyContinue)) {
+            throw 'Node.js e npm ausentes. Instale uma versão LTS compatível (Node 22.12 ou superior) antes de preparar o painel.'
+        }
+        & node -e 'const [major,minor]=process.versions.node.split(".").map(Number); if(major<22 || (major===22 && minor<12)) process.exit(1)'
+        if ($LASTEXITCODE -ne 0) { throw 'Use Node.js 22.12 ou superior.' }
+        Push-Location (Join-Path $root 'frontend')
+        try {
+            & npm ci --ignore-scripts --no-fund
+            if ($LASTEXITCODE -ne 0) { throw 'Falha no npm ci. Confira docs/TROUBLESHOOTING.md; não desative a validação TLS.' }
+            & npm run build
+            if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar o frontend.' }
+        }
+        finally { Pop-Location }
+        & $python backend/export_demo.py
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao gerar o snapshot fictício público.' }
+    }
+    Write-Host 'Ambiente preparado. Para abrir o painel: .\scripts\Start.ps1'
 }
 finally { Pop-Location }

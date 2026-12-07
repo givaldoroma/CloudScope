@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2022", "DOM"],
+    "module": "NodeNext", "moduleResolution": "NodeNext",
+    "strict": true, "skipLibCheck": true, "outDir": ".test-build", "rootDir": ".",
+    "esModuleInterop": true
+  },
+  "include": ["src/analytics.ts", "src/types.ts", "tests/**/*.ts"]
+}

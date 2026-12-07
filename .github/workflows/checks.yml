@@ -2,6 +2,7 @@ name: Verificações
 
 on:
   push:
+    branches: [main, 'codex/**']
   pull_request:
   workflow_dispatch:
 
@@ -26,12 +27,49 @@ jobs:
           architecture: x64
       - name: Preparar ambiente isolado
         shell: pwsh
-        run: ./scripts/Setup.ps1 -Interpreter (Get-Command python).Source
+        run: ./scripts/Setup.ps1 -BackendOnly -Interpreter (Get-Command python).Source
       - name: Verificar arquivos, ingestão e cálculos
         shell: pwsh
-        run: ./scripts/Test.ps1
+        run: ./scripts/Test.ps1 -BackendOnly
       - name: Executar demonstração duas vezes
         shell: pwsh
         run: |
           ./scripts/Demo.ps1
           ./scripts/Demo.ps1
+      - name: Preparar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.13.1'
+      - name: Resolver dependências do frontend para a entrega
+        working-directory: frontend
+        shell: pwsh
+        run: |
+          npm install --ignore-scripts --no-fund --cache ../.runtime/npm-cache
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar dependências.' }
+          node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json')); for(const group of ['dependencies','devDependencies']) for(const key of Object.keys(p[group])) p[group][key]=JSON.parse(fs.readFileSync('node_modules/'+key+'/package.json')).version; fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
+          npm install --package-lock-only --ignore-scripts --no-fund --cache ../.runtime/npm-cache
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao fixar dependências.' }
+      - name: Artefato temporário para verificação local com integridade
+        if: matrix.os == 'windows-2025'
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-dependencies-windows
+          path: |
+            frontend/package.json
+            frontend/package-lock.json
+            .runtime/npm-cache/_cacache
+          include-hidden-files: true
+          retention-days: 1
+      - name: Gerar dados fictícios públicos
+        shell: pwsh
+        run: ./.venv/${{ runner.os == 'Windows' && 'Scripts/python.exe' || 'bin/python' }} backend/export_demo.py
+      - name: Testar e compilar frontend
+        working-directory: frontend
+        shell: pwsh
+        run: |
+          npm test
+          if ($LASTEXITCODE -ne 0) { throw 'Falha nos testes do frontend.' }
+          npm run build
+          if ($LASTEXITCODE -ne 0) { throw 'Falha no build local.' }
+          npm run build:demo
+          if ($LASTEXITCODE -ne 0) { throw 'Falha no build público.' }
