@@ -2,7 +2,7 @@
 
 ## Atualização da fase 2
 
-Além do Python, o dashboard precisa de **Node.js 22.12 ou superior, npm e PowerShell 7+** no Windows. Referência local/CI: Node 22.13.1. Em cópia limpa do Git, `Setup.ps1` agora prepara também o frontend e usa as versões fixadas em `requirements.lock.txt` e `frontend/package-lock.json`.
+Além do Python, o dashboard precisa de **Node.js 22.12 ou superior, npm e Windows PowerShell 5.1 ou PowerShell 7** no Windows. Referência local/CI: Node 22.13.1. A versão 0.2.1 corrige a execução no terminal nativo 5.1, sem exigir a instalação de outro PowerShell. Em cópia limpa do Git, `Setup.ps1` prepara também o frontend e usa as versões fixadas em `requirements.lock.txt` e `frontend/package-lock.json`.
 
 Para o teste visual, execute na pasta clonada `scripts/Start.ps1` e abra `http://127.0.0.1:8000`; finalize com `scripts/Stop.ps1`. `scripts/Test.ps1` verifica backend, cálculos do frontend, TypeScript e builds. O critério permanece 84 registros e USD 1333.50000000. O recorte Compute/sa-saopaulo-1/demo-laboratorio em 05–06/01/2026 deve retornar 2 registros e USD 21.00000000.
 

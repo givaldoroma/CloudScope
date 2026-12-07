@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Common.ps1')
 $root = Split-Path $PSScriptRoot -Parent
 Push-Location $root
@@ -25,6 +25,10 @@ try {
         if ((Get-Item -LiteralPath $path -Force).Length -eq 0) { throw "Arquivo vazio: $path" }
     }
     foreach ($script in (Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1')) {
+        $bytes = [System.IO.File]::ReadAllBytes($script.FullName)
+        if ($bytes.Length -lt 3 -or $bytes[0] -ne 239 -or $bytes[1] -ne 187 -or $bytes[2] -ne 191) {
+            throw "Salve $($script.Name) em UTF-8 com BOM para preservar os acentos no Windows PowerShell 5.1."
+        }
         $tokens = $null
         $parseErrors = $null
         $null = [System.Management.Automation.Language.Parser]::ParseFile($script.FullName, [ref]$tokens, [ref]$parseErrors)

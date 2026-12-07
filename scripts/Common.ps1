@@ -1,4 +1,20 @@
-Set-StrictMode -Version Latest
+﻿Set-StrictMode -Version Latest
+
+function Get-CloudScopeHealth {
+    param([Parameter(Mandatory = $true)][int]$Port)
+    # HttpClient funciona no Windows PowerShell 5.1 e no PowerShell 7.
+    # A consulta de loopback não usa proxy, sem alterar a configuração do sistema.
+    Add-Type -AssemblyName System.Net.Http
+    $handler = New-Object System.Net.Http.HttpClientHandler
+    $handler.UseProxy = $false
+    $client = New-Object System.Net.Http.HttpClient($handler)
+    $client.Timeout = [TimeSpan]::FromSeconds(2)
+    try {
+        $json = $client.GetStringAsync("http://127.0.0.1:$Port/api/health").GetAwaiter().GetResult()
+        return ($json | ConvertFrom-Json)
+    }
+    finally { $client.Dispose() }
+}
 
 function Get-ProjectPython {
     $root = Split-Path $PSScriptRoot -Parent

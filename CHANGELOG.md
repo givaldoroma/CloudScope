@@ -1,5 +1,13 @@
 # Registro de mudanças
 
+## 0.2.1 — Compatibilidade com Windows PowerShell nativo
+
+- Corrigidos Start/Stop para aceitar Windows PowerShell 5.1, mantendo o suporte ao PowerShell 7.
+- Consulta de saúde sem proxy e com timeout por HttpClient compatível; verificações de versões sem problemas de aspas em comandos nativos.
+- Scripts salvos em UTF-8 com BOM para preservar acentos no 5.1, com verificação automática da codificação.
+- Acrescentada preparação e ciclo iniciar/reutilizar/encerrar no Windows PowerShell 5.1 à CI.
+- README e roteiro de reprodução atualizados; sem alterações nos dados importados.
+
 ## 2026-12-07 — 0.2.0: API e dashboard de custos
 
 - API FastAPI somente leitura com filtros parametrizados, fotografia consistente, paginação e metadados de origem/cobertura.

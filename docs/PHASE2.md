@@ -27,7 +27,7 @@ No modo público os filtros usam aritmética BigInt em oito casas decimais. API 
 
 ## Execução e encerramento
 
-`Setup.ps1` prepara a `.venv`, instala versões Python fixadas em `requirements.lock.txt`, instala o frontend por `npm ci` e o compila. `Start.ps1` inicia um único Uvicorn em loopback. Não abre acesso à rede. `Stop.ps1` só encerra o PID registrado se o instante de criação do processo corresponder à instância iniciada pelo projeto. Porta ocupada gera erro, sem encerrar o processo que já estava usando a porta. Os scripts devem ser executados em PowerShell 7 ou superior.
+`Setup.ps1` prepara a `.venv`, instala versões Python fixadas em `requirements.lock.txt`, instala o frontend por `npm ci` e o compila. `Start.ps1` inicia um único Uvicorn em loopback. Não abre acesso à rede. `Stop.ps1` só encerra o PID registrado se o instante de criação do processo corresponder à instância iniciada pelo projeto. Porta ocupada gera erro, sem encerrar o processo que já estava usando a porta. Desde a versão 0.2.1, os scripts funcionam tanto no Windows PowerShell 5.1 quanto no PowerShell 7. A saúde usa HttpClient sem proxy e com timeout local; os scripts têm UTF-8 com BOM para preservar acentos na versão nativa.
 
 Os arquivos em `.runtime/` incluem estado e logs locais e ficam ignorados pelo Git. Não há autenticação de aplicação nesta versão; o serviço é para uso local e não deve ser exposto na rede ou publicado como API. A aplicação pública estática usa somente dados fictícios.
 

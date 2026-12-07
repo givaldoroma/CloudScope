@@ -14,7 +14,11 @@ Escolha o nome que deseja tornar público e, se preferir, o endereço noreply ex
 
 ## Ainda não consigo abrir o dashboard
 
-Na versão 0.2.0, execute `scripts/Setup.ps1` e depois `scripts/Start.ps1`, usando PowerShell 7+. Abra o endereço informado (padrão 127.0.0.1:8000). O modo local depende da API e não muda silenciosamente para dados fictícios em caso de erro. Verifique `.runtime/server.stderr.log` para falhas; os logs ficam fora do Git. Não exponha esse servidor em uma interface de rede.
+Execute `scripts/Setup.ps1` e depois `scripts/Start.ps1`. A partir da versão 0.2.1, Windows PowerShell 5.1 e PowerShell 7 são suportados. Abra o endereço informado (padrão 127.0.0.1:8000). O modo local depende da API e não muda silenciosamente para dados fictícios em caso de erro. Verifique `.runtime/server.stderr.log` para falhas; os logs ficam fora do Git. Não exponha esse servidor em uma interface de rede.
+
+## Stop.ps1 exige PowerShell 7 ao executar no Windows PowerShell 5.1
+
+A versão 0.2.0 tinha uma exigência desnecessária de PowerShell 7 nos scripts de início e encerramento. A correção 0.2.1 suporta 5.1, substitui a consulta que usava `-NoProxy` por HttpClient compatível e preserva acentos com UTF-8 com BOM. Atualize o código e repita o mesmo comando; não é necessário instalar um terminal novo ou alterar a política de execução. A CI inclui preparação e ciclo de execução no Windows PowerShell 5.1, além das verificações com PowerShell 7.
 
 ## npm: UNABLE_TO_VERIFY_LEAF_SIGNATURE
 

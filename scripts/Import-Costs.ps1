@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)][string]$File,
     [Parameter(Mandatory = $true)][string]$SourceId,
     [Parameter(Mandatory = $true)][ValidateSet('synthetic', 'observed', 'partial')][string]$Kind,
