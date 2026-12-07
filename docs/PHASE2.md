@@ -37,6 +37,8 @@ Os arquivos em `.runtime/` incluem estado e logs locais e ficam ignorados pelo G
 
 Critério do exemplo: visão inicial com 84 registros, USD 1333.50000000; Compute + sa-saopaulo-1 + demo-laboratorio em 05–06/01/2026 resulta em 2 registros e USD 21.00000000.
 
+Conferência visual local realizada: visão inicial, recorte combinado, detalhes com oito casas decimais, busca sem correspondências mostrando custo ausente, paginação para 11–20 de 84 e geração do CSV de 2 linhas filtradas. Largura móvel de 390 px verificada sem transbordamento horizontal da página; a tabela mantém sua rolagem interna. Capturas fictícias em `screenshots/`. O evento de download do navegador integrado perdeu conexão; a geração foi reconferida pelo aviso da interface e a precisão/formatação CSV pelos testes automatizados.
+
 ## Limitações mantidas
 
 Sem coleta OCI, sem dados reais validados, sem projeções, sem suporte FOCUS e sem interpretação automática de correções. A importação mantém os limites da fase 1. Os itens futuros no menu são identificados como próximos módulos, sem funcionalidades simuladas.

@@ -1,12 +1,12 @@
 # Roteiro de evolução
 
-Cada fase termina com documentação atualizada e uma entrega verificável. Fases 0 e 1 concluídas; fase 2 implementada, em verificação da aplicação completa. Nenhuma coleta OCI foi implementada.
+Cada fase termina com documentação atualizada e uma entrega verificável. As fases 0, 1 e 2 compõem a primeira versão local; resultados das verificações e da publicação estão no GitHub Actions. Nenhuma coleta OCI foi implementada.
 
 | Fase | Objetivo e entrega concreta | Verificação de conclusão | Estado |
 | --- | --- | --- | --- |
 | 0 | Diagnosticar ambiente, proteger arquivos locais, documentar e conectar GitHub | Scripts locais aprovados, autor confirmado, commit e push conferidos | Concluída: base publicada; resultados das verificações disponíveis no Actions |
 | 1 | Gerar exemplo reproduzível e importar CSV/CSV.GZ para Parquet | Totais reconciliados, repetição sem duplicação, erros de validação testados | Implementado e testado localmente; resultados hospedados no Actions |
-| 2 | Consultar via DuckDB/FastAPI e exibir painel React | Total, evolução, serviços, filtros e tabela validados; preparar/iniciar/verificar/encerrar seguindo README | Implementado; em verificação e publicação |
+| 2 | Consultar via DuckDB/FastAPI e exibir painel React | Total, evolução, serviços, filtros e tabela validados; preparar/iniciar/verificar/encerrar seguindo README | Implementado e testado; publicação estática automatizada |
 | 3 | Coletar dados OCI com SDK Python e diagnóstico CLI | Consultas somente leitura com regiões, compartimentos e falhas de acesso identificados | Planejado |
 | 4 | Inventariar recursos e CDB/PDB | Origem dos metadados identificada; acesso SQL separado e nunca presumido | Planejado |
 | 5 | Créditos, contratos e projeções | Origens, fórmulas, moedas e premissas verificáveis | Planejado |

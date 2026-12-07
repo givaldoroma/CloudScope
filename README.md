@@ -12,6 +12,10 @@ O exemplo contém **84 registros inteiramente fictícios e USD 1.333,50**, de 05
 
 [Verificações automatizadas](https://github.com/givaldoroma/CloudScope/actions) · [Detalhes da fase 2](docs/PHASE2.md) · [Roteiro de evolução](docs/ROADMAP.md)
 
+![Painel CloudScope com dados inteiramente fictícios](docs/screenshots/dashboard.jpg)
+
+[Captura do layout móvel](docs/screenshots/mobile.jpg). As imagens representam somente o exemplo fictício interno.
+
 ## Aplicação completa local — Windows e PowerShell 7+
 
 Pré-requisitos: Git, Python 3.14 de 64 bits com launcher `py`, Node.js 22.12 ou superior e npm. Referências locais: Python 3.14.2, Node 22.13.1 e PowerShell 7.6.9. A preparação usa internet, instala bibliotecas somente na `.venv`/`frontend/node_modules` e compila a interface. Não instala ferramentas globais, não exige administrador e não precisa de OCI.
@@ -56,6 +60,8 @@ Para executar as verificações completas, no PowerShell dentro do projeto:
 Esperado: testes Python e TypeScript aprovados, verificação de tipos e os dois builds concluídos. Os testes usam dados fictícios em diretórios temporários. O script pode rodar com o painel aberto. A demonstração de ingestão da fase 1 continua disponível por `scripts/Demo.ps1`.
 
 ## Demonstração pública estática
+
+[Abrir demonstração fictícia](https://givaldoroma.github.io/CloudScope/). O site é atualizado automaticamente após as verificações da versão principal.
 
 A publicação do portfólio usa um build separado (`npm run build:demo`) e um snapshot que o gerador cria do zero a partir do exemplo fictício. Funciona sem FastAPI e sem consultas OCI. O workflow de publicação é acionado somente depois da aprovação das verificações da `main`.
 
