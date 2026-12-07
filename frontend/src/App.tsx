@@ -102,7 +102,7 @@ export default function App() {
   const navigate = (target: string) => { setSection(target); document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const metadata = data?.metadata;
   const currency = metadata?.selected_currency ?? filters.currency ?? 'USD';
-  const kindLabel = metadata?.kind === 'synthetic' ? 'Dados fictícios' : metadata?.kind === 'partial' ? 'Dados parciais' : 'Dados observados';
+  const kindLabel = !metadata ? 'Tipo não disponível' : metadata.kind === 'synthetic' ? 'Dados fictícios' : metadata.kind === 'partial' ? 'Dados parciais' : 'Dados observados';
   const stats = data?.summary;
   const activeFilters = Boolean(filters.service || filters.region || filters.compartment || filters.q);
   const clear = () => setFilters({ ...emptyFilters, currency: metadata?.selected_currency ?? '',
@@ -145,7 +145,7 @@ export default function App() {
       <main>
         <section id="overview" className="page-heading"><div><div className="eyebrow"><span /> VISIBILIDADE FINANCEIRA</div><h1>Visão geral de custos</h1><p>Um olhar claro sobre o consumo da sua nuvem.</p></div><div className="heading-actions"><button className="button secondary" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Atualizar dados"><Icon name="refresh" size={16} /><span>Atualizar</span></button><button className="button primary" onClick={download} disabled={loading || exporting || !stats?.rows || Boolean(error)}><Icon name="download" size={17} />{exporting ? 'Exportando…' : 'Exportar CSV'}</button></div></section>
 
-        <div className="context-line"><span><span className="online-dot" />{staticMode ? 'Demonstração estática · sem conexão com a OCI' : metadata?.kind === 'synthetic' ? 'Demonstração local · sem credenciais OCI' : 'Base local importada · consulta somente leitura'}</span><button onClick={() => setAbout(true)}>Origem e cobertura <Icon name="info" size={14} /></button></div>
+        <div className="context-line"><span><span className="online-dot" />{staticMode ? 'Demonstração estática · sem conexão com a OCI' : !metadata ? 'Aguardando leitura da base local' : metadata.kind === 'synthetic' ? 'Demonstração local · sem credenciais OCI' : 'Base local importada · consulta somente leitura'}</span><button onClick={() => setAbout(true)}>Origem e cobertura <Icon name="info" size={14} /></button></div>
 
         <section className="filter-panel" aria-label="Filtros de custos"><div className="filter-heading"><Icon name="filter" size={17} /><strong>Seu recorte</strong><span>Todos os indicadores acompanham os filtros</span><button onClick={clear}>Limpar filtros</button></div><div className="filter-grid">
           <label className="period-filter">Período <span className="label-hint">UTC</span><span className="date-inputs"><input type="date" aria-label="Data inicial" value={filters.date_from} onChange={event => change('date_from', event.target.value)} /><span>→</span><input type="date" aria-label="Data final" value={filters.date_to} onChange={event => change('date_to', event.target.value)} /></span></label>
