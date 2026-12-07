@@ -69,6 +69,8 @@ O modo local nunca troca silenciosamente para a demonstração quando a API falh
 
 ## Reproduzir pelo Git no ambiente do cliente
 
+**Fase 3 em andamento:** o diagnóstico local e o roteiro de autenticação temporária em perfil separado estão em [OCI-ONBOARDING](docs/OCI-ONBOARDING.md). Os scripts `OCI-Check.ps1` e `OCI-Login.ps1` preparam o acesso sem alterar o DEFAULT existente. Coleta real pelo SDK e alimentação do painel ainda dependem da autenticação, permissões e validação do relatório real; a demonstração pública permanece inteiramente fictícia.
+
 Siga [REPLICATION](docs/REPLICATION.md): clone o código, registre a revisão usada, recrie as dependências e valide primeiro o exemplo fictício. Para repetir exatamente uma entrega, selecione o commit completo registrado ou a referência de versão publicada. **Código, dados locais e credenciais são tratados separadamente.**
 
 Para usar uma base já importada, encerre a instância demo e inicie com `scripts/Start.ps1 -Store .\data\client\store`. A importação real continua pelo script `Import-Costs.ps1`, com inspeção e classificação explícitas. Ainda não houve validação com CSV real de cliente. Não exponha a API local na rede: esta versão não tem autenticação de aplicação.

@@ -7,7 +7,7 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 | 0 | Diagnosticar ambiente, proteger arquivos locais, documentar e conectar GitHub | Scripts locais aprovados, autor confirmado, commit e push conferidos | Concluída: base publicada; resultados das verificações disponíveis no Actions |
 | 1 | Gerar exemplo reproduzível e importar CSV/CSV.GZ para Parquet | Totais reconciliados, repetição sem duplicação, erros de validação testados | Implementado e testado localmente; resultados hospedados no Actions |
 | 2 | Consultar via DuckDB/FastAPI e exibir painel React | Total, evolução, serviços, filtros e tabela validados; preparar/iniciar/verificar/encerrar seguindo README | Implementado e testado; publicação estática automatizada |
-| 3 | Coletar dados OCI com SDK Python e diagnóstico CLI | Consultas somente leitura com regiões, compartimentos e falhas de acesso identificados | Planejado |
+| 3 | Coletar dados OCI com SDK Python e diagnóstico CLI | Consultas somente leitura com regiões, compartimentos e falhas de acesso identificados | Em andamento: preflight/login preparados; autenticação real e coleta pendentes |
 | 4 | Inventariar recursos e CDB/PDB | Origem dos metadados identificada; acesso SQL separado e nunca presumido | Planejado |
 | 5 | Créditos, contratos e projeções | Origens, fórmulas, moedas e premissas verificáveis | Planejado |
 | 6 | Entregas independentes de backups, segurança, auditoria e redes | Critérios definidos antes de cada módulo | Planejado |
@@ -34,7 +34,7 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 - Limite explícito: correções sinalizadas pela fonte são recusadas; formato real do cliente ainda não foi validado.
 - Próximo passo: fase 2, API FastAPI e dashboard React/TypeScript com filtros.
 
-## Fase atual: 2
+## Fase 2: concluída
 
 - Objetivo: transformar os dados importados em um painel navegável e reproduzível pelo Git.
 - Entrega: API somente leitura e painel com indicadores, gráficos, filtros, busca, paginação, detalhes e exportação.
@@ -44,6 +44,15 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 - Documentação: README, PHASE2, REPLICATION, arquitetura, dados, versões, problemas conhecidos e mudanças.
 - Demonstração pública: build estático isolado da API, gerado apenas do exemplo fictício interno.
 - Próximo passo: fase 3, configuração de consulta OCI, autenticação/IAM separados e cobertura de regiões/compartimentos.
+
+## Fase atual: 3 — etapa inicial
+
+- Objetivo: habilitar consultas reais à conta de laboratório, com autenticação e IAM verificados separadamente.
+- Entrega desta etapa 3.1: inspeção segura dos perfis, login temporário em configuração própria fora do Git e matriz de permissões documentada em OCI-ONBOARDING.
+- Depende do usuário: concluir login/MFA da conta de laboratório no navegador pelo script OCI-Login.
+- Comandos iniciais: `OCI-Check.ps1` inspeciona sem rede; `OCI-Login.ps1 -Preview` mostra o plano; `OCI-Login.ps1` inicia a autenticação interativa.
+- Verificação: testes com credenciais fictícias e execução dos scripts no PowerShell 5.1; autenticação/IAM não são considerados válidos só porque os arquivos existem.
+- Próximo passo: validar a sessão e a cobertura; preparar runtime suportado para o SDK e inspecionar um relatório real delimitado. A fase 3 não está concluída.
 
 ## Limite da primeira versão funcional
 

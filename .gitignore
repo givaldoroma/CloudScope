@@ -11,6 +11,9 @@
 credentials*
 secrets*
 config.local.*
+security_token*
+*.token
+.venv-oci/
 
 # Dados, relatórios e bancos locais (inclusive exportações)
 /data/

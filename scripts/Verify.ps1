@@ -18,7 +18,9 @@ try {
         'backend/tests/test_api.py', 'frontend/package.json', 'frontend/package-lock.json',
         'frontend/src/App.tsx', 'frontend/src/analytics.ts', 'frontend/src/styles.css',
         'frontend/tests/analytics.test.ts', 'scripts/Start.ps1', 'scripts/Stop.ps1', 'docs/PHASE2.md',
-        '.github/workflows/pages.yml'
+        '.github/workflows/pages.yml', 'backend/cloudscope/oci_profiles.py',
+        'backend/tests/test_oci_profiles.py', 'scripts/OCI-Check.ps1', 'scripts/OCI-Login.ps1',
+        'docs/OCI-ONBOARDING.md'
     )
     foreach ($path in $required) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Arquivo ausente: $path" }
@@ -38,7 +40,8 @@ try {
         'private.pem', 'private.key', 'data/raw/source.csv.gz', 'export.csv',
         'costs.parquet', 'local.duckdb', 'local.duckdb.wal', 'logs/app.log', '.venv/pyvenv.cfg',
         'private-store/manifest.json', 'private-store/.write.lock', 'frontend/public/demo.json',
-        'frontend/dist/index.html', 'frontend/dist-demo/index.html', '.runtime/server.json')
+        'frontend/dist/index.html', 'frontend/dist-demo/index.html', '.runtime/server.json',
+        'security_token', 'private/session.token', '.venv-oci/pyvenv.cfg')
     foreach ($path in $privatePaths) {
         Invoke-ProjectGit check-ignore --no-index --quiet -- $path
         if ($LASTEXITCODE -ne 0) { throw "Caminho privado sem exclusão: $path" }

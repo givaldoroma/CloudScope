@@ -35,6 +35,11 @@ jobs:
       - name: Verificar arquivos, ingestão e cálculos
         shell: pwsh
         run: ./scripts/Test.ps1 -BackendOnly
+      - name: Conferir preparação OCI sem autenticação nem credenciais
+        shell: pwsh
+        run: |
+          ./scripts/OCI-Login.ps1 -Preview
+          ./scripts/OCI-Check.ps1 -ConfigFile ./tmp/oci-ci-config-missing
       - name: Executar demonstração duas vezes
         shell: pwsh
         run: |

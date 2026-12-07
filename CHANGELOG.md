@@ -1,5 +1,12 @@
 # Registro de mudanças
 
+## Em desenvolvimento — Fase 3.1: preparação OCI
+
+- Diagnóstico local de perfis sem abrir chaves/tokens ou imprimir identificadores de credenciais.
+- Login temporário pelo navegador em configuração separada fora do repositório, preservando o DEFAULT e copiando backup da configuração própria antes de reutilizá-la.
+- Roteiro de laboratório, separação autenticação/IAM, fontes de custos e matriz inicial de consulta documentados.
+- Sem SDK instalado no Python 3.14 da aplicação e sem coleta real concluída nesta etapa; integração permanece em andamento.
+
 ## 0.2.1 — Compatibilidade com Windows PowerShell nativo
 
 - Corrigidos Start/Stop para aceitar Windows PowerShell 5.1, mantendo o suporte ao PowerShell 7.
