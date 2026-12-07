@@ -1,5 +1,21 @@
 # Problemas conhecidos
 
+## IAM funciona, mas o bucket de relatórios retorna 404 BucketNotFound
+
+Os relatórios CSV ficam em um namespace/bucket Oracle e exigem acesso específico. A falha não comprova sozinha ausência de relatórios nem uma causa IAM específica. Na validação do laboratório, Cost Analysis respondeu e foi usada como fonte separada, sem alterar políticas. Veja OCI-Status para os endpoints/resultados registrados. Não some o CSV e a API na mesma base.
+
+## SDK OCI e Python 3.14 da aplicação
+
+O SDK consultado não declara suporte à versão 3.14. Por isso o coletor usa Python 3.13 em `.venv-oci`, separado da `.venv` da aplicação. Execute Setup-OCI depois de instalar Python 3.13 de 64 bits se ele estiver ausente. O script não substitui o Python da aplicação.
+
+## Sessão expirada durante a coleta
+
+A base local permanece disponível e não vira zero. Renove uma sessão ainda renovável com OCI-Refresh; se falhar, execute OCI-Login e conclua o MFA. A próxima execução do coletor relê a sessão. Não copie tokens para arquivos do projeto ou para o frontend.
+
+## Totais da API divergentes ou captura recusada
+
+O snapshot só é publicado se a consulta detalhada, a referência por serviço e o Parquet coincidirem exatamente por moeda. Se a fonte mudar entre as consultas ou retornar um esquema/precisão diferente, o manifesto anterior é preservado. Registre o erro sem credenciais e investigue a causa antes de repetir; não edite os custos recebidos para forçar a importação.
+
 ## `python` abre a Microsoft Store ou informa que Python não existe
 
 Neste computador o launcher encontra Python 3.14.2. Use `py -3.14 --version` no PowerShell para conferir. Não é necessário reinstalar Python nesta fase. Os scripts futuros deverão usar explicitamente o interpretador do ambiente virtual do projeto.

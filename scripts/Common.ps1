@@ -26,6 +26,16 @@ function Get-ProjectPython {
     return $python
 }
 
+function Get-CollectorPython {
+    $root = Split-Path $PSScriptRoot -Parent
+    $relative = if ($env:OS -eq 'Windows_NT') { '.venv-oci/Scripts/python.exe' } else { '.venv-oci/bin/python' }
+    $python = Join-Path $root $relative
+    if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
+        throw 'Coletor OCI ausente. Execute scripts/Setup-OCI.ps1 com Python 3.13 disponível.'
+    }
+    return $python
+}
+
 function Invoke-CloudScope {
     $python = Get-ProjectPython
     & $python (Join-Path (Split-Path $PSScriptRoot -Parent) 'backend/cloudscope_cli.py') @args

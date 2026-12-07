@@ -72,8 +72,8 @@ def dashboard(store: Path, *, date_from: date | None = None, date_to: date | Non
             params.append(f"{(date_to + timedelta(days=1)).isoformat()}T00:00:00Z")
         for column, value in (("service", service), ("region", region), ("compartment_id", compartment)):
             if value:
-                if column == "region" and value == UNKNOWN:
-                    clauses.append("region IS NULL")
+                if column in ("region", "compartment_id") and value == UNKNOWN:
+                    clauses.append(f"{column} IS NULL")
                 else:
                     clauses.append(f"{column} = ?")
                     params.append(value)
@@ -112,7 +112,11 @@ def dashboard(store: Path, *, date_from: date | None = None, date_to: date | Non
                      "profile": manifest["profile"], "version": version,
                      "updated_at": manifest["updated_at"], "date_min": first, "date_max": last,
                      "coverage": "only_imported_intervals", "complete_through": None,
-                     "selected_currency": selected_currency},
+                     "selected_currency": selected_currency,
+                     "source_type": manifest.get("source_type", "OCI_COST_REPORT"),
+                     "precision_scale": manifest.get("precision_scale", 8),
+                     "fact_grain": manifest.get("fact_grain", "SOURCE_LINE"),
+                     "connection": manifest.get("connection")},
         "options": options, "summary": aggregate, "daily": daily,
         "services": services, "records": records,
         "pagination": {"page": selected_page, "page_size": page_size, "total": total_rows, "pages": pages},

@@ -1,0 +1,2 @@
+# Coletor isolado: Python 3.13; não instalar na .venv da aplicação.
+oci==2.193.0

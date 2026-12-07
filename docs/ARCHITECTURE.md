@@ -30,7 +30,7 @@ O SHA-256 do CSV descompactado garante reimportação idêntica sem duplicação
 
 Código, scripts, dependência fixada e testes são distribuídos pelo Git. Bases, dados reais, logs e credenciais ficam ignorados. Uma reprodução registra o hash do commit e as versões, recria a `.venv` e gera o exemplo localmente. Consulte REPLICATION.
 
-GitHub Actions usa Python 3.14.2 e executa Setup, Test e Demo duas vezes em Windows e Linux. Não depende de segredos ou credenciais OCI. O frontend ainda não existe: suas verificações/build serão adicionados na fase 2.
+GitHub Actions usa Python 3.14.2 para aplicação, testes de ingestão/snapshots/API e builds do frontend; o coletor SDK tem ambiente separado Python 3.13.17. Windows e Linux são verificados; o terminal nativo Windows PowerShell 5.1 também é exercitado. Nenhum job usa credenciais OCI ou uma conta real.
 
 ## Evolução prevista
 
@@ -38,6 +38,10 @@ React/TypeScript já consome FastAPI na fase 2, com filtros, indicadores, gráfi
 
 A demonstração no Pages usa um build separado, com snapshot exclusivamente fictício criado do zero. Não depende da API, não recebe caminhos de base real e faz filtros/somas em oito casas decimais com BigInt. A publicação só ocorre após aprovação das verificações da main, usando exatamente o commit aprovado. A API usa parâmetros SQL e uma fotografia do manifesto por resposta. A tabela é paginada; a exportação de todas as páginas recusa mudança de fotografia durante a operação.
 
-A integração real usará OCI CLI para configuração/diagnóstico e SDK Python para coleta, somente leitura.
+A fase 3 usa a OCI CLI para configuração/diagnóstico e o SDK Python para coleta, somente leitura. Veja OCI-ONBOARDING para autenticação, escopo e comandos. O SDK não foi instalado na aplicação Python 3.14: `.venv-oci` usa Python 3.13 compatível e escreve capturas JSON privadas. A aplicação valida e normaliza essas capturas para Parquet e consulta os mesmos arquivos locais, sem manter chaves ou tokens no processo frontend.
 
-Autenticação (quem entra) e IAM (o que essa identidade pode consultar) serão tratados separadamente. Antes de configurar, verificar perfis existentes sem expor valores sensíveis. Credenciais ficam fora do repositório e somente no backend/coletor. Cada módulo documentará fonte/API, políticas, regiões, compartimentos, cobertura e falhas; sem acesso não significa ausência de recursos.
+O perfil `oci-usage-api-v1` usa JSON bruto da resposta em fluxo do SDK, Decimal e Parquet DECIMAL(38,18). Uma segunda consulta por serviço reconcilia exatamente cada moeda. Há uma revisão ativa por dia; entradas antigas do manifesto ficam inativas e seus arquivos imutáveis permanecem disponíveis para auditoria. O publicador só enxerga os caminhos ativos, nunca curingas. A coleta repetida com fatos iguais não muda o manifesto financeiro.
+
+Os perfis CSV e API ficam em bases separadas. A API Cost Analysis retorna agrupamentos diários, não linhas individuais de recurso. resourceId fica nulo; nomes de compartimentos vêm do IAM no momento da coleta. A interface suporta até 18 casas com BigInt e identifica dados parciais e agregados. A demonstração pública continua sendo gerada somente do exemplo fictício de oito casas. Capturas e destino de snapshots reais são recusados nos diretórios públicos do repositório.
+
+Autenticação (quem entra) e IAM (o que essa identidade pode consultar) são tratados separadamente. Perfis são inspecionados sem exibir valores de credenciais. Credenciais ficam fora do repositório e somente no coletor. A descoberta identifica regiões inscritas, compartimentos IAM acessíveis e operações/endpoints efetivos; isso não comprova inventário ou permissões de todos os serviços. Falhas de relatórios CSV são registradas separadamente do acesso à API Cost Analysis.

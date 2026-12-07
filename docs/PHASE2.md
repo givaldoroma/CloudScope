@@ -1,5 +1,7 @@
 # Fase 2 — API e dashboard
 
+Extensão da fase 3: além do CSV, o painel lê o perfil separado de snapshots Cost Analysis via SDK, identifica agrupamentos diários/parciais e suporta até 18 casas decimais. A origem, a cobertura e as falhas ficam em Sobre os dados. O catálogo completo de IAM está no relatório local, sem presumir inventário ou acesso a todos os serviços. A demonstração pública permanece fictícia e independente do SDK. Veja OCI-ONBOARDING.
+
 ## Funcionalidades implementadas
 
 Painel React/TypeScript com custo total, média por dia com registros, serviços e contagem de registros. Evolução diária, distribuição por serviço, filtros de período UTC/serviço/região/compartimento/moeda, busca literal, paginação, detalhes de cada registro e exportação CSV dos dados filtrados.
@@ -33,7 +35,7 @@ Os arquivos em `.runtime/` incluem estado e logs locais e ficam ignorados pelo G
 
 ## Verificação
 
-32 testes Python cobrem a ingestão e os contratos da API. Os testes TypeScript cobrem precisão, arredondamento, filtros, paginação, isolamento de moedas e CSV. A CI executa também typecheck e os dois builds. A conferência visual deve incluir filtros combinados, busca sem resultado, detalhes, paginação e largura móvel.
+A fase 2 foi validada com 32 testes Python; a fase 3 amplia a suíte com perfis OCI e snapshots revisáveis, além dos testes separados do coletor. Os testes TypeScript cobrem precisão, arredondamento, filtros, paginação, isolamento de moedas e CSV. A CI executa também typecheck e os dois builds. A conferência visual inclui filtros combinados, busca sem resultado, detalhes, paginação e largura móvel.
 
 Critério do exemplo: visão inicial com 84 registros, USD 1333.50000000; Compute + sa-saopaulo-1 + demo-laboratorio em 05–06/01/2026 resulta em 2 registros e USD 21.00000000.
 

@@ -1,6 +1,6 @@
 # CloudScope
 
-Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional.
+Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional. A versão 0.3.0 conecta custos reais da API Cost Analysis por um coletor SDK isolado, preservando a demonstração fictícia.
 
 ## Primeira versão funcional — fase 2
 
@@ -69,16 +69,21 @@ O modo local nunca troca silenciosamente para a demonstração quando a API falh
 
 ## Reproduzir pelo Git no ambiente do cliente
 
+**Fase 3 implementada:** diagnóstico local, login temporário e coleta de custos pela API Cost Analysis, com reconciliação e revisão de snapshots diários. Siga [OCI-ONBOARDING](docs/OCI-ONBOARDING.md). O coletor opcional usa Python 3.13/SDK OCI em `.venv-oci`; a aplicação permanece em Python 3.14. Configuração e tokens ficam fora do repositório. O coletor não é necessário para usar a demonstração fictícia.
+
+Após preparar e autenticar a conta autorizada, `scripts/OCI-Sync.ps1 -Scope Tenancy` consulta um dia UTC (padrão: hoje menos dois dias). Use `-Day` para escolher outro dia passado. Repetir a coleta do mesmo dia não acumula revisões. Para abrir a base real, encerre a demo e use `scripts/Start.ps1 -Store .\data\oci-lab\store`. `scripts/OCI-Status.ps1` informa cobertura e falhas; `-Compartments` lista os compartimentos retornados pelo IAM.
+
 Siga [REPLICATION](docs/REPLICATION.md): clone o código, registre a revisão usada, recrie as dependências e valide primeiro o exemplo fictício. Para repetir exatamente uma entrega, selecione o commit completo registrado ou a referência de versão publicada. **Código, dados locais e credenciais são tratados separadamente.**
 
-Para usar uma base já importada, encerre a instância demo e inicie com `scripts/Start.ps1 -Store .\data\client\store`. A importação real continua pelo script `Import-Costs.ps1`, com inspeção e classificação explícitas. Ainda não houve validação com CSV real de cliente. Não exponha a API local na rede: esta versão não tem autenticação de aplicação.
+Para usar uma base CSV já importada, encerre a instância demo e inicie com `scripts/Start.ps1 -Store .\data\client\store`. A importação CSV continua por `Import-Costs.ps1`, com inspeção e classificação explícitas. O teste real da fase 3 foi feito pelo SDK/Cost Analysis; nenhum CSV real de cliente foi validado. Não exponha a API local na rede: esta versão não tem autenticação de aplicação.
 
 ## Limites e transparência
 
-- Perfil restrito `oci-proprietary-v1`; FOCUS e correções sinalizadas são recusados. Não há coleta OCI nesta fase.
+- Perfis separados: `oci-proprietary-v1` para CSV manual (8 casas) e `oci-usage-api-v1` para snapshots da API (até 18 casas). FOCUS e correções marcadas em CSV são recusados.
+- O coletor consulta custos da tenancy inteira, com escopo explicitamente autorizado. Não altera IAM ou recursos. O acesso ao bucket de relatórios CSV é verificado separadamente e pode estar indisponível mesmo quando Cost Analysis funciona.
 - Uma origem/tenancy/tipo por base; moedas isoladas. Nenhuma projeção ou conversão cambial.
 - Dados fictícios, observados e parciais têm identificação própria. Completude não é presumida. Sem registros, custo é nulo; falha de leitura produz erro, nunca consumo zero.
-- `cost/myCost` é o único custo agregado. Não somamos overage ou atribuição de PDB novamente.
+- No CSV, somente `cost/myCost` é agregado. Na API, somente `computedAmount`, query COST. Não somamos overage, attributedCost ou projeções novamente.
 - Limites de ingestão: 32 MiB descompactados/100.000 registros por arquivo, um escritor por vez, armazenamento local.
 - CSVs, Parquets, bases, dados reais, credenciais, logs e processos locais ficam fora do Git.
 
@@ -86,6 +91,6 @@ Para usar uma base já importada, encerre a instância demo e inicie com `script
 
 [Arquitetura](docs/ARCHITECTURE.md) · [Dados](docs/DATA.md) · [API/dashboard](docs/PHASE2.md) · [Reprodução](docs/REPLICATION.md) · [Validação da ingestão](docs/PHASE1-VALIDATION.md) · [Versões](docs/DIAGNOSTICO.md) · [Git/GitHub](docs/GITHUB.md) · [Soluções de problemas](docs/TROUBLESHOOTING.md) · [Mudanças](CHANGELOG.md)
 
-Git registra o histórico; GitHub hospeda o repositório; GitHub Actions executa testes e publicação. O responsável pelo projeto define os requisitos de infraestrutura/cloud, valida a interpretação dos custos e acompanha decisões técnicas; a implementação é assistida por IA. Não há economia financeira medida nem validação em cliente nesta entrega. Inventário, CDB/PDB, créditos e os demais módulos seguem no roteiro.
+Git registra o histórico; GitHub hospeda o repositório; GitHub Actions executa testes e publicação. O responsável pelo projeto define os requisitos de infraestrutura/cloud, valida a interpretação dos custos e acompanha decisões técnicas; a implementação é assistida por IA. A conexão foi testada em laboratório autorizado, com dados reais apenas locais. Não há economia financeira medida nem validação em cliente nesta entrega. Inventário, CDB/PDB, créditos e os demais módulos seguem no roteiro.
 
 Código original sob [MIT](LICENSE). Dados reais de clientes não fazem parte do portfólio.

@@ -57,3 +57,16 @@ test('datas invertidas e moedas desconhecidas são recusadas', () => {
   assert.throws(() => filterStatic(source, { ...emptyFilters, date_from: '2026-02-01', date_to: '2026-01-01' }));
   assert.throws(() => filterStatic(source, { ...emptyFilters, currency: 'EUR' }));
 });
+test('precisão de até 18 casas é preservada sem alterar o exemplo CSV de oito casas', () => {
+  assert.equal(decimal(units('0.123456789012345678')), '0.123456789012345678');
+  assert.equal(sum([{ amount: '0.123456789012345678' }, { amount: '0.000000000000000001' }]), '0.123456789012345679');
+  assert.equal(money('1.005000000000000000'), 'US$ 1,01');
+  assert.equal(sum([{ amount: '0.10000000' }]), '0.10000000');
+});
+test('compartimento ausente não vira um compartimento informado', () => {
+  const data = structuredClone(source);
+  data.records[0].compartment_id = null;
+  const result = filterStatic(data, { ...emptyFilters, compartment: '__unknown__' });
+  assert.equal(result.summary?.rows, 1);
+  assert.equal(result.summary?.compartment_count, 0);
+});

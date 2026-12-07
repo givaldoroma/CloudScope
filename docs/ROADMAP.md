@@ -1,13 +1,13 @@
 # Roteiro de evolução
 
-Cada fase termina com documentação atualizada e uma entrega verificável. As fases 0, 1 e 2 compõem a primeira versão local; resultados das verificações e da publicação estão no GitHub Actions. Nenhuma coleta OCI foi implementada.
+Cada fase termina com documentação atualizada e uma entrega verificável. As fases 0–2 compõem a demonstração local; a fase 3 conecta custos reais por SDK com dados privados e cobertura identificada. Verificações e publicação fictícia estão no GitHub Actions.
 
 | Fase | Objetivo e entrega concreta | Verificação de conclusão | Estado |
 | --- | --- | --- | --- |
 | 0 | Diagnosticar ambiente, proteger arquivos locais, documentar e conectar GitHub | Scripts locais aprovados, autor confirmado, commit e push conferidos | Concluída: base publicada; resultados das verificações disponíveis no Actions |
 | 1 | Gerar exemplo reproduzível e importar CSV/CSV.GZ para Parquet | Totais reconciliados, repetição sem duplicação, erros de validação testados | Implementado e testado localmente; resultados hospedados no Actions |
 | 2 | Consultar via DuckDB/FastAPI e exibir painel React | Total, evolução, serviços, filtros e tabela validados; preparar/iniciar/verificar/encerrar seguindo README | Implementado e testado; publicação estática automatizada |
-| 3 | Coletar dados OCI com SDK Python e diagnóstico CLI | Consultas somente leitura com regiões, compartimentos e falhas de acesso identificados | Planejado |
+| 3 | Coletar dados OCI com SDK Python e diagnóstico CLI | Consultas somente leitura com regiões, compartimentos e falhas de acesso identificados | Implementado e testado em laboratório: Cost Analysis via SDK; CSV automático indisponível no teste, falha registrada |
 | 4 | Inventariar recursos e CDB/PDB | Origem dos metadados identificada; acesso SQL separado e nunca presumido | Planejado |
 | 5 | Créditos, contratos e projeções | Origens, fórmulas, moedas e premissas verificáveis | Planejado |
 | 6 | Entregas independentes de backups, segurança, auditoria e redes | Critérios definidos antes de cada módulo | Planejado |
@@ -34,7 +34,7 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 - Limite explícito: correções sinalizadas pela fonte são recusadas; formato real do cliente ainda não foi validado.
 - Próximo passo: fase 2, API FastAPI e dashboard React/TypeScript com filtros.
 
-## Fase atual: 2
+## Fase 2: concluída
 
 - Objetivo: transformar os dados importados em um painel navegável e reproduzível pelo Git.
 - Entrega: API somente leitura e painel com indicadores, gráficos, filtros, busca, paginação, detalhes e exportação.
@@ -44,6 +44,17 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 - Documentação: README, PHASE2, REPLICATION, arquitetura, dados, versões, problemas conhecidos e mudanças.
 - Demonstração pública: build estático isolado da API, gerado apenas do exemplo fictício interno.
 - Próximo passo: fase 3, configuração de consulta OCI, autenticação/IAM separados e cobertura de regiões/compartimentos.
+
+## Fase 3: integração de custos
+
+- Objetivo: habilitar consultas reais à conta de laboratório, com autenticação e IAM verificados separadamente.
+- Entrega: perfis separados, autenticação temporária, SDK em Python 3.13 isolado, descoberta IAM, custos diários via Cost Analysis, reconciliação exata e revisão de snapshots em Parquet.
+- Depende do usuário: login/MFA e confirmação do escopo; ambos foram feitos para o laboratório. Para outro ambiente, não reaproveitar as credenciais do laboratório.
+- Comandos: `Setup-OCI.ps1` prepara; `OCI-Login.ps1` autentica; `OCI-Sync.ps1 -Scope Tenancy` coleta; `OCI-Status.ps1` mostra cobertura; `Test-OCI.ps1` testa sem OCI. `OCI-Refresh.ps1` renova uma sessão ainda renovável.
+- Verificação: teste real de um dia no laboratório, totais exatos entre consulta detalhada/referência/Parquet e repetição sem duplicação; testes offline de revisões, precisão e isolamento de fontes.
+- Limites: dados parciais, consulta da tenancy inteira explicitamente autorizada, sem inventário de recursos por região. O acesso a relatórios CSV é separado e sua falha não foi tratada como consumo zero.
+- Documentação: OCI-ONBOARDING, arquitetura, dados, diagnóstico, reprodução, problemas conhecidos e mudanças atualizados.
+- Próximo passo: fase 4, inventário de recursos e CDB/PDB em entrega própria, sem presumir acesso SQL.
 
 ## Limite da primeira versão funcional
 

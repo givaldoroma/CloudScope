@@ -1,19 +1,20 @@
 import type { CostRecord, Dashboard, Filters } from './types.js';
 
-const SCALE = 100000000n;
+const SCALE = 1000000000000000000n;
 export const emptyFilters: Filters = { date_from: '', date_to: '', service: '', region: '',
   compartment: '', currency: '', q: '', page: 1, page_size: 10 };
 
 export function units(value: string): bigint {
-  if (!/^-?\d+(\.\d{1,8})?$/.test(value)) throw new Error('Valor monetário inválido.');
+  if (!/^-?\d+(\.\d{1,18})?$/.test(value)) throw new Error('Valor monetário inválido.');
   const negative = value.startsWith('-');
   const [integer, fraction = ''] = value.replace('-', '').split('.');
-  const result = BigInt(integer) * SCALE + BigInt(fraction.padEnd(8, '0'));
+  const result = BigInt(integer) * SCALE + BigInt(fraction.padEnd(18, '0'));
   return negative ? -result : result;
 }
 export function decimal(value: bigint): string {
   const abs = value < 0n ? -value : value;
-  return `${value < 0n ? '-' : ''}${abs / SCALE}.${(abs % SCALE).toString().padStart(8, '0')}`;
+  const fraction = (abs % SCALE).toString().padStart(18, '0').replace(/0+$/, '').padEnd(8, '0');
+  return `${value < 0n ? '-' : ''}${abs / SCALE}.${fraction}`;
 }
 export function sum(records: { amount: string }[]): string {
   return decimal(records.reduce((total, row) => total + units(row.amount), 0n));
@@ -22,7 +23,7 @@ export function money(value: string | null | undefined, currency = 'USD'): strin
   if (value == null) return '—';
   const amount = units(value);
   const abs = amount < 0n ? -amount : amount;
-  const cents = (abs + 500000n) / 1000000n;
+  const cents = (abs + 5000000000000000n) / 10000000000000000n;
   const symbol = ({ USD: 'US$', BRL: 'R$', EUR: '€' } as Record<string, string>)[currency] ?? currency;
   return `${amount < 0n ? '−' : ''}${symbol} ${(cents / 100n).toLocaleString('pt-BR')},${(cents % 100n).toString().padStart(2, '0')}`;
 }
@@ -44,7 +45,7 @@ export function filterStatic(source: Dashboard, filters: Filters): Dashboard {
     && (!filters.date_to || row.usage_start.slice(0, 10) <= filters.date_to)
     && (!filters.service || row.service === filters.service)
     && (!filters.region || (filters.region === '__unknown__' ? row.region === null : row.region === filters.region))
-    && (!filters.compartment || row.compartment_id === filters.compartment)
+    && (!filters.compartment || (filters.compartment === '__unknown__' ? row.compartment_id === null : row.compartment_id === filters.compartment))
     && (!query || [row.reference_no, row.service, row.region, row.compartment_name, row.compartment_id, row.resource_id]
       .join(' ').toLocaleLowerCase().includes(query)))
     .sort((a, b) => a.usage_start.localeCompare(b.usage_start) || a.reference_no.localeCompare(b.reference_no));
@@ -59,7 +60,7 @@ export function filterStatic(source: Dashboard, filters: Filters): Dashboard {
     metadata: { ...source.metadata, selected_currency: currency },
     summary: { rows: rows.length, total: rows.length ? sum(rows) : null,
       service_count: services.length, region_count: new Set(rows.map(row => row.region).filter(v => v !== null)).size,
-      compartment_count: new Set(rows.map(row => row.compartment_id)).size, days_with_records: days.length },
+      compartment_count: new Set(rows.map(row => row.compartment_id).filter(value => value !== null)).size, days_with_records: days.length },
     daily: days.map(date => { const group = rows.filter(row => row.usage_start.startsWith(date));
       return { date, amount: sum(group), rows: group.length }; }), services,
     records: rows.slice((page - 1) * filters.page_size, page * filters.page_size),
