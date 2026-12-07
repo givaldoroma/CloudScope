@@ -1,5 +1,9 @@
 # Diagnóstico da fase 0
 
+Fase 3 / 0.3.0: SDK OCI 2.193.0 preparado em `.venv-oci`, usando Python 3.13.17 de 64 bits. Python 3.14.2 e `.venv` da aplicação foram mantidos. O instalador oficial 3.13 foi obtido pelo repositório oficial de builds usado por setup-python, teve SHA-256 de distribuição e assinatura Python Software Foundation válidos e foi instalado por usuário sem alterar PATH/atalhos. Dependências do coletor estão fixadas em requirements-oci.lock.txt.
+
+O login temporário do laboratório foi validado e consultas IAM de leitura foram executadas. A fonte Cost Analysis respondeu, foi coletada pelo SDK, reconciliada exatamente com uma consulta independente e importada para Parquet. Uma repetição não alterou os totais. A listagem do bucket de relatórios retornou HTTP 404 BucketNotFound; o diagnóstico registra essa falha sem concluir ausência de consumo ou causa IAM específica. Valores, nomes e identificadores reais não integram este documento ou os exemplos públicos.
+
 Correção 0.2.1: o terminal usado pelo responsável foi confirmado como Windows PowerShell 5.1.26100.9818, enquanto o diagnóstico inicial pelo agente usava PowerShell 7.6.9. Os scripts passaram a suportar ambas as versões; a exigência de 7 em Start/Stop foi removida e a consulta HTTP de saúde ficou compatível com 5.1. Nenhuma ferramenta global ou política de execução foi alterada.
 
 Data de referência: 03/12/2026. Consulta local sem instalação de ferramentas ou coleta de dados OCI.

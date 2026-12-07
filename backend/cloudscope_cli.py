@@ -26,12 +26,18 @@ def main() -> int:
     ingest.add_argument("--kind", choices=("synthetic", "observed", "partial"), required=True)
     query = commands.add_parser("summary", help="Consultar totais por moeda com DuckDB")
     query.add_argument("--store", type=Path, required=True)
+    api_capture = commands.add_parser("import-usage-api", help="Validar snapshot agregado da API OCI e publicar Parquet")
+    api_capture.add_argument("capture", type=Path)
+    api_capture.add_argument("--store", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.command == "generate":
             result = generate(args.output)
         elif args.command == "inspect":
             result = inspect_file(args.file)
+        elif args.command == "import-usage-api":
+            from cloudscope.usage_api import import_snapshot
+            result = import_snapshot(args.capture, args.store)
         else:
             from cloudscope.ingest import import_file, summary
             if args.command == "import":

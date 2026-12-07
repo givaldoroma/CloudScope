@@ -1,5 +1,13 @@
 # Reproduzir o CloudScope pelo Git
 
+## Extensão opcional para custos reais — 0.3.0
+
+Valide primeiro o exemplo fictício abaixo. Depois, para a conexão real, siga OCI-ONBOARDING: Python 3.13 de 64 bits para o coletor separado, Setup-OCI, login/MFA da identidade autorizada e OCI-Sync com escopo explícito da tenancy inteira. A aplicação continua em Python 3.14. As versões 0.2.0/0.2.1 preservam o dashboard anterior; 0.3.0 acrescenta a fonte Cost Analysis pelo SDK.
+
+Use uma pasta de base por conta e fonte. Não copie a sessão do laboratório para o cliente. Se a autorização do cliente for só de parte da conta, não execute o coletor atual de custos da tenancy inteira; será preciso adequar escopo e IAM primeiro. Registre o commit, versões, período UTC, origem, totais por moeda e resultado da reconciliação em evidência privada. Não publique capturas reais nem bases no GitHub.
+
+O teste do coletor é `scripts/Test-OCI.ps1`, offline e com dados fictícios. A CI nunca precisa de tokens ou chaves. O acesso ao CSV de relatórios é independente de Cost Analysis; HTTP 404 não é interpretado como consumo zero.
+
 ## Atualização da fase 2
 
 Além do Python, o dashboard precisa de **Node.js 22.12 ou superior, npm e Windows PowerShell 5.1 ou PowerShell 7** no Windows. Referência local/CI: Node 22.13.1. A versão 0.2.1 corrige a execução no terminal nativo 5.1, sem exigir a instalação de outro PowerShell. Em cópia limpa do Git, `Setup.ps1` prepara também o frontend e usa as versões fixadas em `requirements.lock.txt` e `frontend/package-lock.json`.

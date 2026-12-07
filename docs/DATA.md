@@ -1,5 +1,13 @@
 # Origem e significado dos dados
 
+## Fonte conectada na fase 3: API Cost Analysis
+
+O perfil `oci-usage-api-v1` usa snapshots JSON capturados pelo SDK OCI: query COST, DAILY, agrupada por serviço, região e compartmentId. É uma fonte diferente do CSV proprietário, e as bases não podem ser misturadas. Consulte OCI-ONBOARDING para escopo e permissões. São custos observados e agregados, tratados como parciais, sem previsão nem equivalência a fatura.
+
+`computedAmount` é preservado diretamente do JSON bruto usando Decimal e DECIMAL(38,18), sem passar por float nem arredondar fatos. Uma consulta independente por serviço e a releitura do Parquet devem reconciliar exatamente por moeda. Moeda/custo ausentes, previsão, precisão excessiva, páginas repetidas ou agrupamentos duplicados recusam a captura, preservando a base anterior. Repetir fatos iguais não muda os valores; uma revisão do mesmo dia substitui logicamente a anterior, sem somar ambas. Arquivos históricos ficam imutáveis e inativos no manifesto.
+
+O identificador usage-api é derivado do agrupamento; não é uma referência de linha Oracle. Não há resourceId individualizado. Nomes de compartimento vêm do IAM na coleta, sem presumir história de nomes ou acesso a todos os serviços. Campos ausentes permanecem nulos. A cobertura de regiões inscritas, IAM acessível e endpoints efetivos é registrada com falhas, separadamente da disponibilidade dos relatórios CSV. Todos os dados reais ficam em data/, ignorados pelo Git e recusados nos diretórios públicos. A demonstração no Pages é criada do zero com dados fictícios.
+
 ## Perfil suportado na fase 1
 
 **oci-proprietary-v1** é um recorte restrito do formato proprietário dos relatórios de custos OCI. O esquema foi definido a partir da [documentação oficial Oracle](https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/costusagereportsoverview.htm) e da inspeção do exemplo fictício gerado. Nenhum arquivo real foi fornecido. Isso não representa suporte completo a qualquer relatório OCI.
@@ -26,7 +34,7 @@ Colunas extras são aceitas e preservadas no CSV bruto local. Entram na assinatu
 
 ## Custo, precisão e ajustes
 
-O único campo agregado é `cost/myCost`. Não somamos `cost/myCostOverage` nem `cost/attributedCost` novamente. Atribuição por banco/PDB fica para uma entrega própria. Não há reconciliação com fatura contratual: a reconciliação desta fase é com as linhas e valores do arquivo importado.
+No perfil CSV, o único campo agregado é `cost/myCost`. Não somamos `cost/myCostOverage` nem `cost/attributedCost` novamente. Atribuição por banco/PDB fica para uma entrega própria. Não há reconciliação com fatura contratual: a reconciliação deste perfil é com as linhas e valores do arquivo importado.
 
 O custo é convertido com Decimal e armazenado como DECIMAL(28,8), sem ponto flutuante. Valores com mais de oito casas são recusados, sem arredondamento silencioso. Totais são apresentados com oito casas; a fase visual poderá formatar a exibição sem alterar os dados. Valores negativos independentes são preservados, mas não são interpretados automaticamente como substituição de outro registro.
 
@@ -53,8 +61,8 @@ A consulta retorna `coverage=only_imported_intervals` e `complete_through=null`.
 
 ## Fontes dos módulos futuros
 
-Na fase 2, API e painel usam os mesmos Parquets ativos. Os filtros de datas são inclusivos por dia UTC, pelo início de cada intervalo. A média considera somente dias com registros. Todos os indicadores, gráficos, busca e tabela usam o mesmo recorte e uma única moeda. O custo é texto decimal no JSON; o frontend estático calcula com BigInt em oito casas. A conversão em número comum fica restrita à geometria dos gráficos. O CSV exportado preserva oito casas; a tela arredonda apenas a exibição para duas.
+API e painel usam os mesmos Parquets ativos. Os filtros são inclusivos por dia UTC, pelo início do intervalo. A média considera somente dias com registros. Indicadores, gráficos, busca e tabela usam o mesmo recorte e uma única moeda. O custo é texto decimal no JSON; o frontend usa BigInt em escala de até 18 casas, mantendo as oito casas do exemplo CSV. Number fica restrito à geometria dos gráficos. O CSV exportado preserva a escala do perfil; a tela arredonda apenas a exibição para duas casas.
 
-Custos: relatórios de custos OCI. Inventário: APIs específicas dos serviços. CDB/PDB: metadados Database separados de eventuais consultas SQL, sem presumir acesso. Métricas: Monitoring. Auditoria: Audit. Segurança: Cloud Guard e APIs correspondentes. Redes: APIs de VCN/sub-redes. Backups e Announcements: serviços próprios. Créditos/contratos: fonte contratual validada ou configuração local identificada.
+Custos: API Cost Analysis ou CSV de relatórios, em bases separadas e identificadas. Inventário: APIs específicas dos serviços. CDB/PDB: metadados Database separados de eventuais consultas SQL, sem presumir acesso. Métricas: Monitoring. Auditoria: Audit. Segurança: Cloud Guard e APIs correspondentes. Redes: APIs de VCN/sub-redes. Backups e Announcements: serviços próprios. Créditos/contratos: fonte contratual validada ou configuração local identificada.
 
 Rateios por PDB serão estimativas com fórmula, salvo atribuição explícita da fonte. Projeções documentarão saldo inicial, aportes, consumo, vencimentos, moeda e premissas.

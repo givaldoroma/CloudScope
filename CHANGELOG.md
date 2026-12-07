@@ -1,11 +1,21 @@
 # Registro de mudanças
 
-## Em desenvolvimento — Fase 3.1: preparação OCI
+## 0.3.0 — Integração de custos OCI pelo SDK
+
+- Coletor SDK OCI isolado em Python 3.13; aplicação mantida no Python 3.14.
+- Descoberta de home region, regiões inscritas e compartimentos IAM acessíveis, com operações/endpoints/falhas registrados localmente.
+- Fonte Cost Analysis: snapshots diários por serviço/região/compartimento, dados reais parciais, sem previsão e sem individualização de recursos.
+- JSON bruto preservado antes de conversão em float; Decimal/DECIMAL(38,18), reconciliação exata por moeda e BigInt no frontend.
+- Atualização de um dia substitui a revisão ativa sem duplicar custos; histórico imutável e bases CSV/API isoladas.
+- Diagnóstico de cobertura no painel, status offline e scripts de preparação, renovação e sincronização. Limitação de acesso a relatórios CSV registrada sem presumir consumo zero.
+- Teste real em laboratório autorizado; dados, nomes, valores e credenciais reais fora do Git e da demonstração pública. CI e exemplos continuam fictícios.
+
+### Preparação e autenticação
 
 - Diagnóstico local de perfis sem abrir chaves/tokens ou imprimir identificadores de credenciais.
 - Login temporário pelo navegador em configuração separada fora do repositório, preservando o DEFAULT e copiando backup da configuração própria antes de reutilizá-la.
 - Roteiro de laboratório, separação autenticação/IAM, fontes de custos e matriz inicial de consulta documentados.
-- Sem SDK instalado no Python 3.14 da aplicação e sem coleta real concluída nesta etapa; integração permanece em andamento.
+- SDK mantido fora do Python 3.14 da aplicação; coleta real validada posteriormente pelo ambiente isolado e pela fonte Cost Analysis.
 
 ## 0.2.1 — Compatibilidade com Windows PowerShell nativo
 

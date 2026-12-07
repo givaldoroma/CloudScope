@@ -97,3 +97,22 @@ jobs:
           }
           finally { ./scripts/Stop.ps1 }
           ./scripts/Stop.ps1
+  oci-collector:
+    name: Coletor OCI offline (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13.17'
+          architecture: x64
+      - name: Preparar SDK isolado
+        shell: pwsh
+        run: ./scripts/Setup-OCI.ps1 -Interpreter (Get-Command python).Source
+      - name: Testes do coletor sem credenciais ou chamadas OCI
+        shell: pwsh
+        run: ./scripts/Test-OCI.ps1

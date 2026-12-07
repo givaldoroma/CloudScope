@@ -140,7 +140,7 @@ def load_manifest(store: Path) -> dict | None:
     if not path.exists():
         return None
     manifest = json.loads(path.read_text(encoding="utf-8"))
-    if manifest.get("version") != 1 or manifest.get("profile") != PROFILE:
+    if manifest.get("version") != 1 or manifest.get("profile") not in (PROFILE, "oci-usage-api-v1"):
         raise DataError("Versão de manifesto incompatível.")
     return manifest
 
@@ -148,6 +148,8 @@ def load_manifest(store: Path) -> dict | None:
 def active_paths(store: Path, manifest: dict) -> list[str]:
     paths = []
     for entry in manifest["imports"]:
+        if entry.get("active", True) is False:
+            continue
         if entry["parquet"] is not None:
             path = (store / entry["parquet"]).resolve()
             if not path.is_relative_to(store.resolve()) or not path.is_file():
@@ -180,6 +182,8 @@ def import_file(path: Path, store: Path, *, source_id: str, kind: str) -> dict:
     rows = validate(data, kind, source_id, digest, now, modified)
     with writer_lock(store):
         manifest = load_manifest(store)
+        if manifest is not None and manifest["profile"] != PROFILE:
+            raise DataError("Esta base usa outra fonte/formato. Importe CSV em uma pasta separada.")
         identity = {"source_id": source_id, "data_kind": kind, "tenant_id": rows[0]["tenant_id"]}
         if manifest is None:
             manifest = {"version": 1, "profile": PROFILE, **identity, "imports": []}
@@ -252,12 +256,13 @@ def summary(store: Path) -> dict:
     with duckdb.connect(":memory:") as connection:
         costs = connection.read_parquet(paths)
         count = costs.count("*").fetchall()[0][0]
-        amounts = {currency: f"{amount:.8f}" for currency, amount in
+        scale = 18 if manifest["profile"] == "oci-usage-api-v1" else 8
+        amounts = {currency: f"{amount:.{scale}f}" for currency, amount in
                    costs.aggregate("currency, sum(amount) AS total", "currency").fetchall()}
         # Converter no motor evita depender da base IANA do Windows no Python.
         start, end = costs.aggregate("min(usage_start) AT TIME ZONE 'UTC', "
                                      "max(usage_end) AT TIME ZONE 'UTC'").fetchall()[0]
-    return {"status": "available", "profile": PROFILE, "kind": manifest["data_kind"],
+    return {"status": "available", "profile": manifest["profile"], "kind": manifest["data_kind"],
             "source_id": manifest["source_id"], "rows": count, "totals": amounts,
             "usage_start": start.replace(tzinfo=timezone.utc).isoformat(),
             "usage_end": end.replace(tzinfo=timezone.utc).isoformat(),

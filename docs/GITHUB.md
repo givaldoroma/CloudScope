@@ -52,7 +52,7 @@ Resultado esperado: branch enviada e link do pedido de revisão. Só executar qu
 
 ## Conferência no site e apresentação
 
-Após o envio, abrir a aba Code para os arquivos e o histórico de commits; Actions para as verificações; Pull requests para revisões. O workflow da fase 2 verifica arquivos, scripts, ingestão, API, cálculos do frontend, TypeScript, builds normal/estático e início/encerramento em Windows/Linux. Executa em pull requests e envios para main, evitando duplicar a mesma verificação em push de branch e PR. A demonstração no Pages só publica após sucesso da main e usa exclusivamente dados fictícios.
+Após o envio, abrir a aba Code para os arquivos e o histórico de commits; Actions para as verificações; Pull requests para revisões. O workflow verifica arquivos, scripts, ingestão/snapshots, API, cálculos do frontend, TypeScript, builds e início/encerramento em Windows/Linux, incluindo PowerShell 5.1. O coletor tem jobs Python 3.13 com respostas fictícias, sem credenciais. Executa em pull requests e envios para main. A demonstração no Pages só publica após sucesso da main e usa exclusivamente dados fictícios.
 
 A fase 1 usou a branch `codex/phase-1-ingestion` e o pull request #1. A fase 2 usa `codex/phase-2-dashboard` e o pull request #2. O roteiro REPLICATION ensina a registrar e selecionar o commit exato para repetir um teste com cliente; as referências v0.1.0 e v0.2.0 identificam as entregas.
 

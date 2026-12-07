@@ -20,7 +20,11 @@ try {
         'frontend/tests/analytics.test.ts', 'scripts/Start.ps1', 'scripts/Stop.ps1', 'docs/PHASE2.md',
         '.github/workflows/pages.yml', 'backend/cloudscope/oci_profiles.py',
         'backend/tests/test_oci_profiles.py', 'scripts/OCI-Check.ps1', 'scripts/OCI-Login.ps1',
-        'docs/OCI-ONBOARDING.md'
+        'docs/OCI-ONBOARDING.md', 'scripts/Setup-OCI.ps1', 'scripts/OCI-Sync.ps1',
+        'scripts/OCI-Status.ps1', 'scripts/OCI-Refresh.ps1', 'scripts/Test-OCI.ps1',
+        'collector/oci_reader.py', 'collector/cli.py', 'collector/tests/test_reader.py',
+        'requirements-oci.txt', 'requirements-oci.lock.txt', 'backend/cloudscope/usage_api.py',
+        'backend/tests/test_usage_api.py'
     )
     foreach ($path in $required) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Arquivo ausente: $path" }
