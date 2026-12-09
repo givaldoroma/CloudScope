@@ -35,10 +35,10 @@ def account_for_cost_store(store):
     return hashlib.sha256(data["tenant_id"].encode()).hexdigest()
 
 
-def operations_summary(operations):
+def operations_summary(operations, allowed=None, max_operations=1100):
     counts, returned = Counter(), Counter()
-    allowed = {"ListRegionSubscriptions", "ListCompartments", "SearchResources", "GetInstance", "GetVolume", "GetBootVolume"}
-    if not isinstance(operations, list) or len(operations) > 1100:
+    allowed = allowed or {"ListRegionSubscriptions", "ListCompartments", "SearchResources", "GetInstance", "GetVolume", "GetBootVolume"}
+    if not isinstance(operations, list) or len(operations) > max_operations:
         raise DataError("Operações de inventário inválidas.")
     for item in operations:
         if item.get("operation") not in allowed or item.get("status") not in ("passed", "failed"):

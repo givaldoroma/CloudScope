@@ -1,5 +1,14 @@
 # Registro de mudanças
 
+## 0.5.0 — Bancos e CDB/PDB (fase 4B)
+
+- Descoberta regional por Search e ListPluggableDatabases, com detalhes por APIs de Database e versões por Database Home, sem SQL remoto ou novas dependências.
+- Snapshot próprio de bancos, validação de proveniência/vínculos/contagens, deduplicação de PDBs, reconciliação integral do Parquet e preservação da visão anterior em descoberta incompleta.
+- Classificação CDB/não CDB somente com evidência explícita; campo ausente permanece desconhecido. Autônomos e contêineres autônomos mantêm tipos próprios.
+- Tela Bancos e CDB/PDB com filtros, navegação por contêiner, detalhes, distinção estado OCI/abertura e acesso aos registros não confirmados.
+- Dez registros fictícios independentes para a demonstração; dados reais e falhas permanecem em evidência privada e não entram na publicação.
+- Testes de conta/hash/provas de consulta, vínculos inválidos, paginação, reimportação e publicação interrompida. A pendência financeira dos CSVs permanece registrada.
+
 ## 0.4.0 — Inventário inicial de Compute e volumes
 
 - Descoberta regional por OCI Resource Search e detalhes por GetInstance, GetVolume e GetBootVolume, somente leitura, com metadados permitidos e cobertura parcial explícita.

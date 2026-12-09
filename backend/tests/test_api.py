@@ -26,7 +26,7 @@ class DashboardTests(unittest.TestCase):
         cls.directory.cleanup()
 
     def test_health_and_no_writes_exposed(self):
-        self.assertEqual(self.client.get("/api/health").json()["version"], "0.4.0")
+        self.assertEqual(self.client.get("/api/health").json()["version"], "0.5.0")
         self.assertEqual(self.client.post("/api/dashboard").status_code, 405)
         self.assertEqual(self.client.get("/api/dashboard", headers={"Host": "attacker.example"}).status_code, 400)
 

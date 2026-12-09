@@ -1,6 +1,6 @@
 # CloudScope
 
-Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional. A versão 0.4.0 acrescenta inventário inicial de Compute e volumes aos custos Cost Analysis, preservando a demonstração fictícia e as bases separadas.
+Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional. A versão 0.5.0 acrescenta bancos e vínculos CDB/PDB aos custos e ao inventário de Compute/volumes, com metadados obtidos pelas APIs OCI, demonstração fictícia e bases separadas.
 
 ## Primeira versão funcional — fase 2
 
@@ -75,7 +75,9 @@ O acesso aos relatórios CSV também pode ser testado por `scripts/OCI-TestRepor
 
 Para conferir arquivos completos, use `scripts/OCI-ValidateCsv.ps1 -Scope Tenancy` após login, dentro da pasta do projeto. A [auditoria CSV](docs/CSV-VALIDATION.md) preserva todas as linhas, confronta somas decimais/inteiras/Parquet e testa a importação em bases separadas. O perfil opcional `oci-proprietary-v2` aceita variantes conhecidas de cabeçalho e até 18 casas, sem arredondamento. Os arquivos reais auditados apresentaram moedas ausentes e correções e foram bloqueados para importação financeira; reconciliação das somas literais não é aprovação para uso no cliente.
 
-**Fase 4A — inventário:** após autenticar a conta autorizada, execute `scripts/OCI-Inventory.ps1 -Scope Tenancy` para Compute, volumes de bloco e boot na home region. Abra a base da mesma conta e selecione Inventário no menu. A tela tem filtros, busca, paginação, detalhes e operações de acesso; distingue itens do índice Search e detalhes confirmados pelas APIs dos serviços. O exemplo tem oito recursos fictícios. Consulte [PHASE4](docs/PHASE4.md) para cobertura e reprodução. Bancos/CDB/PDB ficam para o próximo bloco; a pendência financeira CSV permanece registrada.
+**Fase 4A — inventário:** após autenticar a conta autorizada, execute `scripts/OCI-Inventory.ps1 -Scope Tenancy` para Compute, volumes de bloco e boot na home region. Abra a base da mesma conta e selecione Inventário no menu. A tela tem filtros, busca, paginação, detalhes e operações de acesso; distingue itens do índice Search e detalhes confirmados pelas APIs dos serviços. O exemplo tem oito recursos fictícios. Consulte [PHASE4](docs/PHASE4.md) para cobertura e reprodução. Bancos/CDB/PDB estão no bloco 4B abaixo; a pendência financeira CSV permanece registrada.
+
+**Fase 4B — bancos, CDBs e PDBs:** `scripts/OCI-Databases.ps1 -Scope Tenancy` coleta metadados e vínculos pelo plano de controle, sem SQL nos bancos Oracle. A tela Bancos e CDB/PDB distingue classificação confirmada/desconhecida, estado OCI/modo de abertura e itens do índice/listagem com detalhe não corroborado. O exemplo traz dez registros fictícios. Veja [DATABASES](docs/DATABASES.md) para reprodução, fontes e limites. A fonte financeira CSV continua pendente e não é misturada com os inventários.
 
 Após preparar e autenticar a conta autorizada, `scripts/OCI-Sync.ps1 -Scope Tenancy` consulta um dia UTC (padrão: hoje menos dois dias). Use `-Day` para escolher outro dia passado. Repetir a coleta do mesmo dia não acumula revisões. Para abrir a base real, encerre a demo e use `scripts/Start.ps1 -Store .\data\oci-lab\store`. `scripts/OCI-Status.ps1` informa cobertura e falhas; `-Compartments` lista os compartimentos retornados pelo IAM.
 
