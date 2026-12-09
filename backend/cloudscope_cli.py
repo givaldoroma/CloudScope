@@ -48,6 +48,12 @@ def main() -> int:
     db_demo.add_argument("--store", type=Path, required=True)
     regional_account = commands.add_parser("regional-account", help="Conferir vínculo local antes de novas consultas")
     regional_account.add_argument("--workspace", type=Path, required=True)
+    backup_inputs=commands.add_parser('backup-inputs',help='Preparar alvos a partir do inventário validado de bancos')
+    backup_inputs.add_argument('--workspace',type=Path,required=True)
+    backup_inputs.add_argument('--region',required=True)
+    backup_inputs.add_argument('--output',type=Path,required=True)
+    backup_demo=commands.add_parser('backup-demo',help='Gerar proteção e histórico inteiramente fictícios')
+    backup_demo.add_argument('--workspace',type=Path,required=True)
     regional_prepare = commands.add_parser("regional-prepare", help="Preparar catálogo preservando snapshots legados")
     regional_prepare.add_argument("plan", type=Path)
     regional_prepare.add_argument("--workspace", type=Path, required=True)
@@ -56,13 +62,19 @@ def main() -> int:
     for name in ("regional-publish", "regional-start", "regional-import", "regional-failure"):
         command = commands.add_parser(name)
         command.add_argument("--workspace", type=Path, required=True)
-        command.add_argument("--module", choices=("inventory", "databases"), required=True)
+        command.add_argument("--module", choices=("inventory", "databases",'backups'), required=True)
         if name in ("regional-start", "regional-failure"):
             command.add_argument("--region", required=True)
         if name in ("regional-import", "regional-failure"):
             command.add_argument("file", type=Path)
     args = parser.parse_args()
     try:
+        if args.command=='backup-demo':
+            from cloudscope.backup_demo import generate_backup_demo
+            print(json.dumps(generate_backup_demo(args.workspace),ensure_ascii=True));return 0
+        if args.command=='backup-inputs':
+            from cloudscope.backups import export_inputs
+            print(json.dumps(export_inputs(args.workspace,args.region,args.output),ensure_ascii=True));return 0
         if args.command=='regional-demo':
             from cloudscope.regional_demo import generate_regional_demo
             print(json.dumps(generate_regional_demo(args.output),ensure_ascii=True));return 0

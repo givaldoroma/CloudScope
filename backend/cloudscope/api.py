@@ -15,6 +15,7 @@ from .analytics import dashboard
 from .formats import DataError
 from .inventory import account_for_cost_store, inventory_dashboard
 from .databases import database_dashboard, workspace_account
+from .backups import backup_dashboard
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -97,6 +98,26 @@ def create_app(store: Path | None = None, frontend: Path | None = None, instance
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         except (OSError, ValueError, KeyError, TypeError, duckdb.Error) as exc:
             raise HTTPException(status_code=503, detail="Inventário de bancos indisponível. Confira a coleta e o diagnóstico local.") from exc
+
+    @app.get('/api/backups')
+    def get_backups(
+        resource_type: Annotated[str|None,Query(pattern=r'^(Database|PluggableDatabase|AutonomousDatabase|AutonomousContainerDatabase)$')]=None,
+        region: Annotated[str|None,Query(max_length=64)]=None,
+        compartment: Annotated[str|None,Query(max_length=512)]=None,
+        basis: Annotated[str|None,Query(pattern=r'^(direct|inherited|parent_unknown|container_context)$')]=None,
+        auto: Annotated[str|None,Query(pattern=r'^(enabled|disabled|unknown)$')]=None,
+        state: Annotated[str|None,Query(max_length=80)]=None,
+        resource_id: Annotated[str|None,Query(max_length=512)]=None,
+        q: Annotated[str,Query(max_length=200)]='',
+        page: Annotated[int,Query(ge=1)]=1,
+        page_size: Annotated[int,Query(ge=1,le=100)]=20,
+    ):
+        try:
+            return backup_dashboard(data_store.parent/'backups',expected_account=workspace_account(data_store),resource_type=resource_type,
+                region=region,compartment=compartment,basis=basis,auto=auto,state=state,resource_id=resource_id,q=q,page=page,page_size=page_size)
+        except DataError as exc:raise HTTPException(status_code=422,detail=str(exc)) from exc
+        except (OSError,ValueError,KeyError,TypeError,duckdb.Error) as exc:
+            raise HTTPException(status_code=503,detail='Metadados de proteção indisponíveis. Confira a coleta e o diagnóstico local.') from exc
 
     static = frontend if frontend is not None else ROOT / "frontend/dist"
     if static.is_dir():

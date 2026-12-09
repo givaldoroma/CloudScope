@@ -38,7 +38,10 @@ try {
         'frontend/src/databases.ts', 'frontend/src/DatabasePanel.tsx', 'frontend/tests/databases.test.ts', 'scripts/OCI-Databases.ps1',
         'docs/REGIONAL.md', 'backend/cloudscope/regional.py', 'backend/cloudscope/regional_demo.py', 'backend/tests/test_regional.py',
         'collector/regional_runner.py', 'collector/tests/test_regional_runner.py', 'frontend/src/regional.ts', 'frontend/src/RegionalCoverage.tsx',
-        'frontend/tests/regional.test.ts', 'scripts/OCI-RegionalSync.ps1', 'scripts/Demo-Regional.ps1'
+        'frontend/tests/regional.test.ts', 'scripts/OCI-RegionalSync.ps1', 'scripts/Demo-Regional.ps1',
+        'docs/BACKUPS.md', 'backend/cloudscope/backups.py', 'backend/cloudscope/backup_contract.py', 'backend/cloudscope/backup_demo.py',
+        'backend/tests/test_backups.py', 'collector/backup_reader.py', 'collector/tests/test_backup_reader.py',
+        'frontend/src/backups.ts', 'frontend/src/BackupPanel.tsx', 'frontend/tests/backups.test.ts', 'scripts/OCI-Backups.ps1'
     )
     foreach ($path in $required) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Arquivo ausente: $path" }
@@ -57,7 +60,7 @@ try {
     $privatePaths = @('.oci/config', '.aws/credentials', '.env', '.env.local',
         'private.pem', 'private.key', 'data/raw/source.csv.gz', 'export.csv',
         'costs.parquet', 'local.duckdb', 'local.duckdb.wal', 'logs/app.log', '.venv/pyvenv.cfg',
-        'private-store/manifest.json', 'private-store/.write.lock', 'frontend/public/demo.json', 'frontend/public/inventory-demo.json', 'frontend/public/database-demo.json',
+        'private-store/manifest.json', 'private-store/.write.lock', 'frontend/public/demo.json', 'frontend/public/inventory-demo.json', 'frontend/public/database-demo.json', 'frontend/public/backup-demo.json',
         'frontend/dist/index.html', 'frontend/dist-demo/index.html', '.runtime/server.json',
         'security_token', 'private/session.token', '.venv-oci/pyvenv.cfg')
     foreach ($path in $privatePaths) {

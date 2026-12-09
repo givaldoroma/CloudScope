@@ -2,6 +2,7 @@ import { filterStatic } from './analytics';
 import type { CostRecord, Dashboard, Filters } from './types';
 import { filterInventory, type Inventory, type InventoryFilters } from './inventory';
 import { filterDatabases, type Databases, type DatabaseFilters } from './databases';
+import {filterProtection,type Protection,type ProtectionFilters} from './backups';
 
 export const staticMode = import.meta.env.MODE === 'demo';
 let publicData: Promise<Dashboard> | undefined;
@@ -70,4 +71,21 @@ export async function loadDatabases(filters: DatabaseFilters, signal?: AbortSign
     throw new Error(typeof error.detail === 'string' ? error.detail : 'Não foi possível consultar os bancos.');
   }
   return response.json();
+}
+
+let backupDemo:Promise<Protection>|undefined;
+export async function loadProtection(filters:ProtectionFilters,signal?:AbortSignal,resource?:{id:string;region:string}):Promise<Protection>{
+ if(staticMode){
+  backupDemo??=fetch(new URL('backup-demo.json',document.baseURI)).then(async response=>{if(!response.ok)throw new Error('Exemplo de proteção indisponível.');return response.json() as Promise<Protection>;}).catch(error=>{backupDemo=undefined;throw error;});
+  const source=await backupDemo;
+  if(source.metadata?.kind!=='synthetic')throw new Error('A demonstração aceita somente dados fictícios.');
+  if(resource)return {...source,records:source.records.filter(row=>row.resource_id===resource.id&&row.region===resource.region)};
+  return filterProtection(source,filters);
+ }
+ const params=new URLSearchParams();
+ for(const [key,value]of Object.entries(filters))if(value!=='')params.set(key,String(value));
+ if(resource){params.set('resource_id',resource.id);params.set('region',resource.region);}
+ const response=await fetch(`/api/backups?${params}`,{signal,cache:'no-store'});
+ if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(typeof error.detail==='string'?error.detail:'Proteção indisponível.');}
+ return response.json();
 }
