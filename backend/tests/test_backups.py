@@ -66,6 +66,18 @@ class BackupTests(unittest.TestCase):
         with self.assertRaises(DataError):validate(self.capture(lambda m,r:r[0].update(history_count=0)))
         with self.assertRaises(DataError):validate(self.capture(lambda m,r:r[0].update(history_status='failed')))
 
+    def test_missing_history_times_remain_unknown_even_with_active_state(self):
+        def missing(meta,rows):
+            history=json.loads(rows[0]['backups_json'])
+            for item in history:item.update(time_started=None,time_ended=None)
+            rows[0].update(backups_json=json.dumps(history),latest_backup_state=None,latest_backup_started=None,latest_backup_ended=None,latest_active_ended=None)
+            rows[2]['latest_active_ended']=None
+        folder=self.capture(missing)
+        self.assertEqual(validate(folder)[1][0]['history_count'],2)
+        def fake_latest(meta,rows):
+            missing(meta,rows);rows[0]['latest_backup_state']='ACTIVE'
+        with self.assertRaises(DataError):validate(self.capture(fake_latest))
+
     def test_empty_inventory_differs_from_region_without_snapshot(self):
         generate_backup_demo(self.workspace)
         self.assertEqual(backup_dashboard(self.store,region='eu-frankfurt-1')['summary']['observed'],0)

@@ -22,8 +22,8 @@ class BackupReaderTests(unittest.TestCase):
                 error=Exception('SECRET');error.status=403;error.code='NotAuthorized';raise error
             second='page' in kwargs
             item=NS(id='demo-backup-2' if second else 'demo-backup-1',database_id='other' if mode=='owner' else 'demo-db',display_name='Ficticio',type='FULL',
-                    lifecycle_state='ACTIVE' if second else 'FAILED',time_started='2026-01-01T01:00:00Z' if second else '2026-01-02T01:00:00Z',
-                    time_ended='2026-01-01T01:30:00Z' if second else '2026-01-02T01:01:00Z',password='SECRET')
+                    lifecycle_state='ACTIVE' if second else 'FAILED',time_started=None if mode=='missing_time' else '2026-01-01T01:00:00Z' if second else '2026-01-02T01:00:00Z',
+                    time_ended=None if mode=='missing_time' else '2026-01-01T01:30:00Z' if second else '2026-01-02T01:01:00Z',password='SECRET')
             return NS(data=[item],headers={'opc-next-page':'again'} if mode=='repeat' or not second else {})
         def protection(identifier):
             self.calls.append(('GetProtectionPolicy',identifier));raise PermissionError('SECRET')
@@ -63,6 +63,12 @@ class BackupReaderTests(unittest.TestCase):
             result,meta,rows=self.collect(directory,policy=True)
             self.assertTrue(meta['capture_complete']);self.assertEqual(rows[0]['policy_status'],'failed')
             self.assertIsNone(rows[0]['policy_retention_days']);self.assertEqual(rows[0]['history_count'],2)
+
+    def test_missing_timestamps_do_not_invent_latest_backup(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result,meta,rows=self.collect(directory,mode='missing_time')
+            self.assertTrue(meta['capture_complete']);self.assertEqual(rows[0]['history_count'],2)
+            self.assertIsNone(rows[0]['latest_backup_state']);self.assertIsNone(rows[0]['latest_active_ended'])
 
     def test_auth_error_stops_instead_of_writing_snapshot(self):
         with tempfile.TemporaryDirectory() as directory:

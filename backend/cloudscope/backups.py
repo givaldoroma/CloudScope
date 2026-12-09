@@ -123,8 +123,9 @@ def validate(folder,expected_account=None):
             if item['retention_days'] is not None and (type(item['retention_days']) is not int or not 0<=item['retention_days']<=1_000_000):raise DataError('Retenção de backup inválida.')
             for key in ('time_started','time_ended','available_until'):
                 if item[key]:parse_time(item[key])
-        latest=max(history,key=lambda item:item['time_started'] or '',default={})
-        active=max((item['time_ended'] for item in history if item['state']=='ACTIVE' and item['time_ended']),default=None)
+        latest=max(history,key=lambda item:parse_time(item['time_started']),default={}) if all(item['time_started'] for item in history) else {}
+        active_rows=[item for item in history if item['state']=='ACTIVE']
+        active=max((item['time_ended'] for item in active_rows),key=parse_time,default=None) if all(item['time_ended'] for item in active_rows) else None
         if row['latest_backup_state']!=latest.get('state') or row['latest_backup_started']!=latest.get('time_started') or row['latest_backup_ended']!=latest.get('time_ended') or row['latest_active_ended']!=active or row['failed_backup_count']!=sum(item['state']=='FAILED' for item in history):
             raise DataError('Resumo de backups diverge do histórico preservado.')
     inherit=('auto_backup_enabled','recovery_window_days','adb_retention_days','long_term_retention_days','long_term_disabled','backup_window','full_backup_window','full_backup_day','destination_types','policy_id','policy_name','policy_state','policy_retention_days','retention_lock','latest_active_ended','service_last_backup_at','service_last_failed_at')

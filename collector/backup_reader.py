@@ -113,11 +113,12 @@ def collect_backups(reader,output,inputs,region):
             else:raise ValueError('Histórico excedeu dez páginas; resultado parcial não é usado como total.')
             if len({item['backup_id'] for item in history})!=len(history):raise ValueError('Backups repetidos na listagem.')
             history.sort(key=lambda value:value['time_started'] or '',reverse=True)
-            active=[item for item in history if item['state']=='ACTIVE' and item['time_ended']]
-            latest=history[0] if history else {}
+            active=[item for item in history if item['state']=='ACTIVE']
+            latest=history[0] if history and all(item['time_started'] for item in history) else {}
             row.update(history_status='passed',history_count=len(history),backups_json=json.dumps(history,ensure_ascii=False),
                 latest_backup_state=latest.get('state'),latest_backup_started=latest.get('time_started'),latest_backup_ended=latest.get('time_ended'),
-                latest_active_ended=max((item['time_ended'] for item in active),default=None),failed_backup_count=sum(item['state']=='FAILED' for item in history))
+                latest_active_ended=max((item['time_ended'] for item in active),default=None) if all(item['time_ended'] for item in active) else None,
+                failed_backup_count=sum(item['state']=='FAILED' for item in history))
             total_history+=len(history)
             operations.append({'operation':operation,'region':region,'resource_id':identifier,'status':'passed','returned':len(history)})
         except Exception as exc:
