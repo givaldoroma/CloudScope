@@ -14,6 +14,7 @@ from . import __version__
 from .analytics import dashboard
 from .formats import DataError
 from .inventory import account_for_cost_store, inventory_dashboard
+from .databases import database_dashboard, workspace_account
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -76,6 +77,26 @@ def create_app(store: Path | None = None, frontend: Path | None = None, instance
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         except (OSError, ValueError, KeyError, TypeError, duckdb.Error) as exc:
             raise HTTPException(status_code=503, detail="Inventário local indisponível. Confira a coleta e os arquivos da base.") from exc
+
+    @app.get("/api/databases")
+    def get_databases(
+        classification: Annotated[str | None, Query(pattern=r"^(CDB|PDB|AUTONOMOUS|NON_CDB|UNKNOWN)$")] = None,
+        detail_status: Annotated[str | None, Query(pattern=r"^(passed|failed)$")] = None,
+        region: Annotated[str | None, Query(max_length=64)] = None,
+        compartment: Annotated[str | None, Query(max_length=512)] = None,
+        container: Annotated[str | None, Query(max_length=512)] = None,
+        state: Annotated[str | None, Query(max_length=80)] = None,
+        q: Annotated[str, Query(max_length=200)] = "",
+        page: Annotated[int, Query(ge=1)] = 1,
+        page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+    ):
+        try:
+            return database_dashboard(data_store.parent / "databases", expected_account=workspace_account(data_store),
+                classification=classification, region=region, compartment=compartment, container=container, state=state, detail_status=detail_status, q=q, page=page, page_size=page_size)
+        except DataError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except (OSError, ValueError, KeyError, TypeError, duckdb.Error) as exc:
+            raise HTTPException(status_code=503, detail="Inventário de bancos indisponível. Confira a coleta e o diagnóstico local.") from exc
 
     static = frontend if frontend is not None else ROOT / "frontend/dist"
     if static.is_dir():

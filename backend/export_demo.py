@@ -9,6 +9,8 @@ from cloudscope.demo import generate
 from cloudscope.ingest import import_file
 from cloudscope.inventory import inventory_dashboard
 from cloudscope.inventory_demo import generate_inventory_demo
+from cloudscope.database_demo import generate_database_demo
+from cloudscope.databases import database_dashboard
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,6 +31,11 @@ def main():
         if inventory["metadata"]["kind"] != "synthetic" or inventory["summary"]["observed"] != 8:
             raise ValueError("A publicação do inventário aceita somente os oito recursos fictícios internos.")
         (target.parent / "inventory-demo.json").write_text(json.dumps(inventory, ensure_ascii=False, indent=2), encoding="utf-8")
+        generate_database_demo(root / "databases")
+        databases = database_dashboard(root / "databases")
+        if databases["metadata"]["kind"] != "synthetic" or databases["summary"]["observed"] != 10:
+            raise ValueError("A publicação de bancos aceita somente dez recursos fictícios internos.")
+        (target.parent / "database-demo.json").write_text(json.dumps(databases, ensure_ascii=False, indent=2), encoding="utf-8")
         print("Snapshot público gerado exclusivamente com dados fictícios: 84 registros, USD 1333.50000000.")
 
 

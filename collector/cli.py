@@ -10,6 +10,7 @@ from oci_reader import GROUPS, OCIReader, safe_error, utc_now
 from cost_reports import console_result, test_cost_reports
 from csv_download import download_reports
 from inventory_reader import collect_inventory
+from database_reader import collect_databases
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -72,6 +73,10 @@ def main():
     inventory.add_argument("--scope", choices=["tenancy"], required=True)
     inventory.add_argument("--regions", nargs="+", default=["home"])
     inventory.add_argument("--output", type=Path, default=ROOT / "data/oci-lab/inventory/captures")
+    databases = commands.add_parser("databases", help="Bancos, CDBs e PDBs pelo plano de controle, sem SQL")
+    databases.add_argument("--scope", choices=["tenancy"], required=True)
+    databases.add_argument("--regions", nargs="+", default=["home"])
+    databases.add_argument("--output", type=Path, default=ROOT / "data/oci-lab/databases/captures")
     args = parser.parse_args()
     try:
         reader = OCIReader(args.config_file, args.profile)
@@ -89,6 +94,8 @@ def main():
             result = download_reports(reader, args.output, args.max_files)
         elif args.command == "inventory":
             result = collect_inventory(reader, args.output, args.regions)
+        elif args.command == "databases":
+            result = collect_databases(reader, args.output, args.regions)
         else:
             reader.discover()
             reader.check_cost_reports()

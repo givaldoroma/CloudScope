@@ -40,6 +40,12 @@ def main() -> int:
     inventory.add_argument("--expected-account-hash")
     inventory_demo = commands.add_parser("inventory-demo", help="Gerar inventário inteiramente fictício")
     inventory_demo.add_argument("--store", type=Path, required=True)
+    dbs = commands.add_parser("import-databases", help="Validar inventário de bancos sem SQL")
+    dbs.add_argument("capture", type=Path)
+    dbs.add_argument("--store", type=Path, required=True)
+    dbs.add_argument("--expected-account-hash")
+    db_demo = commands.add_parser("database-demo", help="Gerar bancos e vínculos inteiramente fictícios")
+    db_demo.add_argument("--store", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.command == "generate":
@@ -63,6 +69,14 @@ def main() -> int:
         elif args.command == "inventory-demo":
             from cloudscope.inventory_demo import generate_inventory_demo
             result = generate_inventory_demo(args.store)
+        elif args.command == "import-databases":
+            from cloudscope.databases import import_databases
+            result = import_databases(args.capture, args.store, args.expected_account_hash)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0 if result["published"] else 2
+        elif args.command == "database-demo":
+            from cloudscope.database_demo import generate_database_demo
+            result = generate_database_demo(args.store)
         else:
             from cloudscope.ingest import import_file, summary
             if args.command == "import":

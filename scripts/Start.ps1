@@ -8,7 +8,7 @@ try {
     $python = Get-ProjectPython
     if (-not (Test-Path -LiteralPath 'frontend/dist/index.html')) { throw 'Frontend não preparado. Execute scripts/Setup.ps1.' }
     $storePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Store)
-    if (-not $PSBoundParameters.ContainsKey('Store') -and (-not (Test-Path -LiteralPath (Join-Path $storePath 'manifest.json')) -or -not (Test-Path -LiteralPath (Join-Path (Split-Path $storePath -Parent) 'inventory/manifest.json')))) {
+    if (-not $PSBoundParameters.ContainsKey('Store') -and (-not (Test-Path -LiteralPath (Join-Path $storePath 'manifest.json')) -or -not (Test-Path -LiteralPath (Join-Path (Split-Path $storePath -Parent) 'inventory/manifest.json')) -or -not (Test-Path -LiteralPath (Join-Path (Split-Path $storePath -Parent) 'databases/manifest.json')))) {
         & (Join-Path $PSScriptRoot 'Demo.ps1')
     }
     $runtime = Join-Path $root '.runtime'

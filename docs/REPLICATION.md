@@ -1,5 +1,9 @@
 # Reproduzir o CloudScope pelo Git
 
+## Bancos, CDBs e PDBs — 0.5.0 / fase 4B
+
+Depois de validar o exemplo, siga [DATABASES](DATABASES.md). O comando OCI-Databases usa a sessão do próprio cliente e APIs do plano de controle, sem credenciais SQL. O padrão é a home region e a autorização da tenancy deve ser confirmada antes da primeira coleta. Vínculos/classificação/desconhecimento e falhas ficam explícitos; não copie capturas ou sessões do laboratório. O fixture público tem dez registros gerados do zero, separados dos dados reais e dos custos. A versão 0.5.0 corresponde à extensão de inventário, mantendo a fase de créditos/projeções no roteiro.
+
 ## Inventário opcional — 0.4.0
 
 Siga [PHASE4](PHASE4.md) depois de validar o exemplo fictício. O comando OCI-Inventory consulta os tipos e regiões selecionados, publica snapshots separados dos custos e mantém diagnóstico das falhas. A primeira coleta usa a home region; não presume inventário completo da conta. Login, perfil e pasta devem pertencer ao cliente, sem copiar a sessão do laboratório. Para testar sem OCI, Demo.ps1 gera também oito recursos fictícios, visíveis no menu Inventário. A auditoria CSV bloqueada permanece uma pendência financeira independente.

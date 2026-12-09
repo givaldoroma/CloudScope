@@ -4,7 +4,7 @@
 
 Inventário somente leitura de instâncias Compute, volumes de bloco e volumes de boot, em snapshots locais separados dos custos. O primeiro teste usa a home region; outras regiões inscritas podem ser selecionadas explicitamente. A tela Inventário mostra nomes, tipos, estados, região, compartimento e capacidade disponível, com filtros, busca, paginação, detalhes e cobertura.
 
-Bancos e CDB/PDB são a próxima entrega da fase 4. Não há conexão SQL, consulta a dados de aplicação ou coleta de anexos de discos neste bloco. A pendência financeira dos CSVs permanece conforme CSV-VALIDATION.md e não é tratada como consumo zero ou liberação de faturamento.
+Bancos e CDB/PDB estão no bloco 4B, documentado em DATABASES.md; este roteiro trata de Compute e volumes. Não há conexão SQL, consulta a dados de aplicação ou coleta de anexos de discos neste bloco. A pendência financeira dos CSVs permanece conforme CSV-VALIDATION.md e não é tratada como consumo zero ou liberação de faturamento.
 
 ## Fontes e consistência
 

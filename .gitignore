@@ -31,6 +31,7 @@ manifest.json
 .manifest-*.tmp
 frontend/public/demo.json
 frontend/public/inventory-demo.json
+frontend/public/database-demo.json
 .test-build/
 dist-demo/
 .runtime/

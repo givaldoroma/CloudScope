@@ -1,5 +1,11 @@
 # Arquitetura e decisões
 
+## Bancos e vínculos — fase 4B
+
+Um coletor próprio consulta Database, PluggableDatabase, AutonomousDatabase e AutonomousContainerDatabase. Search é cruzado com ListPluggableDatabases e os identificadores são deduplicados. GetDatabase fornece is_cdb; ausência não vira false. Versão do Database Home e patch permanecem campos separados. O modo de abertura retornado pela API não é confundido com lifecycle_state nem com verificação SQL interna.
+
+O perfil `oci-databases-v1` usa a pasta databases irmã das demais bases da conta, com Parquet/manifesto/última tentativa próprios. O importador valida provas Get/List/Search, campos e vínculos permitidos e todos os valores relidos antes da publicação. Descoberta incompleta não substitui um snapshot válido. A rota `/api/databases` usa apenas DuckDB local; não abre conexões Oracle. O fixture público de dez registros é gerado de constantes internas. Veja DATABASES.md.
+
 ## Inventário regional — fase 4A
 
 O coletor separado usa SearchResources para localizar instâncias, volumes de bloco e boot nas regiões selecionadas e GetInstance/GetVolume/GetBootVolume para confirmar metadados permitidos. Não serializa respostas completas, tags ou dados de inicialização. O índice é eventualmente consistente e limitado pela identidade; o produto não presume completude. Detalhe não confirmado mantém o item do índice com origem explícita e capacidade ausente.

@@ -8,7 +8,7 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 | 1 | Gerar exemplo reproduzível e importar CSV/CSV.GZ para Parquet | Totais reconciliados, repetição sem duplicação, erros de validação testados | Implementado e testado localmente; resultados hospedados no Actions |
 | 2 | Consultar via DuckDB/FastAPI e exibir painel React | Total, evolução, serviços, filtros e tabela validados; preparar/iniciar/verificar/encerrar seguindo README | Implementado e testado; publicação estática automatizada |
 | 3 | Coletar dados OCI com SDK Python e diagnóstico CLI | Consultas somente leitura com regiões, compartimentos e falhas de acesso identificados | Cost Analysis validado; acesso CSV corrigido e auditoria executada, com importação financeira bloqueada por moeda ausente/correções |
-| 4 | Inventariar recursos e CDB/PDB | Origem dos metadados identificada; acesso SQL separado e nunca presumido | Bloco 4A: Compute e volumes, coletor/API/painel e exemplo fictício; bancos/CDB/PDB na próxima entrega |
+| 4 | Inventariar recursos e CDB/PDB | Origem dos metadados identificada; acesso SQL separado e nunca presumido | Blocos 4A e 4B: Compute/volumes e bancos/CDB/PDB por APIs, com coletores, Parquet, telas e exemplos fictícios; cobertura regional parcial |
 | 5 | Créditos, contratos e projeções | Origens, fórmulas, moedas e premissas verificáveis | Planejado |
 | 6 | Entregas independentes de backups, segurança, auditoria e redes | Critérios definidos antes de cada módulo | Planejado |
 | 7 | Consolidar portfólio e versões | Demo pública, capturas fictícias e instruções reproduzíveis | Planejado |
@@ -64,6 +64,14 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 - Falha de Search preserva o snapshot anterior e registra a tentativa; falha de Get mantém o item como não confirmado, sem presumir capacidade ou ausência de recursos.
 - Próximo bloco: metadados de bancos e CDB/PDB pelas APIs apropriadas; acesso SQL separado e nunca presumido.
 - Pendência independente: CSVs reais da auditoria continuam bloqueados para uso financeiro, conforme CSV-VALIDATION.md.
+
+## Fase 4B: bancos e vínculos CDB/PDB
+
+- Entrega: descoberta por Search e listagens PDB, detalhes de Database/PDB/Autonomous e versões por Database Home, com classificação e vínculos explícitos, sem SQL remoto.
+- Comando: `scripts/OCI-Databases.ps1 -Scope Tenancy`; abertura da tela e critérios em DATABASES.md.
+- Falha de busca/listagem preserva o snapshot anterior; falha de Get mantém o item como não confirmado. Não se deduz não CDB de campo ausente nem de lista PDB vazia.
+- Coleção, API, painel e fixture próprio ficam isolados dos custos e do inventário de Compute. O perfil de conta é conferido entre as bases.
+- Próximas entregas: ampliar escopo/tipos conforme autorização e iniciar créditos/contratos/projeções como módulo próprio, com fontes e regras validadas. A pendência financeira CSV continua independente.
 
 ## Limite da primeira versão funcional
 
