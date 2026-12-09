@@ -1,5 +1,14 @@
 # Registro de mudanças
 
+## 0.6.0 — Cobertura regional em lotes (fase 4C)
+
+- Consolidação do PR #7 e ampliação regional somente leitura, com lotes sequenciais, checkpoint, retomada e interrupção por autenticação.
+- Snapshots validados por região, migração preservando Parquets/manifestos anteriores e visão consolidada sem duplicação ou perda de outras regiões.
+- Matriz regional de registros, confirmações, datas, tentativas e falhas; regiões indisponíveis ou não consultadas não viram zero.
+- Datas de cada registro/folha e horário de publicação do conjunto separados. Falhas mantêm o snapshot regional anterior explicitamente identificado.
+- Scripts legados encaminham atualizações para o fluxo regional quando necessário. Limites por captura permanecem preservados.
+- Exemplo fictício com regiões com dados, consulta vazia e região não consultada, separado das evidências reais do laboratório.
+
 ## 0.5.0 — Bancos e CDB/PDB (fase 4B)
 
 - Descoberta regional por Search e ListPluggableDatabases, com detalhes por APIs de Database e versões por Database Home, sem SQL remoto ou novas dependências.

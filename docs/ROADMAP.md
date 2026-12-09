@@ -75,6 +75,8 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 
 ## Limite da primeira versão funcional
 
+O bloco 4C amplia a cobertura em lotes regionais e mantém a preservação por região, com matriz de resultados e datas próprias. Veja REGIONAL.md. A execução regional do laboratório foi concluída sem alterações na OCI, mantendo detalhes não confirmados e limitações de completude explícitos. Backups/proteção seguem como próximo módulo recomendado; fontes e regras financeiras pendentes continuam separadas.
+
 A primeira versão inclui as fases 1 e 2: exemplo pequeno e reproduzível, ingestão validada, consulta DuckDB, API e dashboard local com total, evolução, distribuição por serviço, filtros por período/serviço/região/compartimento e tabela dos registros filtrados. Funciona sem credenciais, impede duplicação e oferece scripts de preparação, início, verificação e encerramento. Limites do perfil de ingestão permanecem explícitos.
 
 Ao iniciar cada fase, registrar versões compatíveis consultadas em documentação oficial, dependências do usuário, comandos completos e critérios de aceite. A publicação estática será preparada quando houver um painel demonstrável.

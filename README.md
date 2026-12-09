@@ -1,6 +1,6 @@
 # CloudScope
 
-Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional. A versão 0.5.0 acrescenta bancos e vínculos CDB/PDB aos custos e ao inventário de Compute/volumes, com metadados obtidos pelas APIs OCI, demonstração fictícia e bases separadas.
+Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional. A versão 0.6.0 amplia o inventário por região em pequenos lotes, com preservação de snapshots, matriz de cobertura e distinção entre consulta vazia, falha e dados não consultados.
 
 ## Primeira versão funcional — fase 2
 
@@ -78,6 +78,8 @@ Para conferir arquivos completos, use `scripts/OCI-ValidateCsv.ps1 -Scope Tenanc
 **Fase 4A — inventário:** após autenticar a conta autorizada, execute `scripts/OCI-Inventory.ps1 -Scope Tenancy` para Compute, volumes de bloco e boot na home region. Abra a base da mesma conta e selecione Inventário no menu. A tela tem filtros, busca, paginação, detalhes e operações de acesso; distingue itens do índice Search e detalhes confirmados pelas APIs dos serviços. O exemplo tem oito recursos fictícios. Consulte [PHASE4](docs/PHASE4.md) para cobertura e reprodução. Bancos/CDB/PDB estão no bloco 4B abaixo; a pendência financeira CSV permanece registrada.
 
 **Fase 4B — bancos, CDBs e PDBs:** `scripts/OCI-Databases.ps1 -Scope Tenancy` coleta metadados e vínculos pelo plano de controle, sem SQL nos bancos Oracle. A tela Bancos e CDB/PDB distingue classificação confirmada/desconhecida, estado OCI/modo de abertura e itens do índice/listagem com detalhe não corroborado. O exemplo traz dez registros fictícios. Veja [DATABASES](docs/DATABASES.md) para reprodução, fontes e limites. A fonte financeira CSV continua pendente e não é misturada com os inventários.
+
+**Fase 4C — cobertura regional:** `scripts/OCI-RegionalSync.ps1 -Scope Tenancy -BatchSize 2` amplia as regiões sem perder snapshots anteriores. Use RefreshExisting para renovar as já coletadas. A matriz registra dados, consulta vazia, falha, acesso negado e snapshots retidos, com datas por região. Veja [REGIONAL](docs/REGIONAL.md) para retomada e exemplo fictício sem OCI.
 
 Após preparar e autenticar a conta autorizada, `scripts/OCI-Sync.ps1 -Scope Tenancy` consulta um dia UTC (padrão: hoje menos dois dias). Use `-Day` para escolher outro dia passado. Repetir a coleta do mesmo dia não acumula revisões. Para abrir a base real, encerre a demo e use `scripts/Start.ps1 -Store .\data\oci-lab\store`. `scripts/OCI-Status.ps1` informa cobertura e falhas; `-Compartments` lista os compartimentos retornados pelo IAM.
 

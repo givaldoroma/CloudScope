@@ -23,11 +23,12 @@ def decimal_text(value):
     return format(parsed, "f")
 
 
-def collect_inventory(reader, output, regions=None):
+def collect_inventory(reader, output, regions=None, discover=True):
     target = output.resolve()
     if target.is_relative_to(ROOT) and not target.is_relative_to(ROOT / "data"):
         raise ValueError("Inventário real deve ficar em data/, fora dos arquivos públicos.")
-    reader.discover()
+    if discover:
+        reader.discover()
     available = {item["region"] for item in reader.regions if item["status"] == "READY"}
     selected = [reader.home_region] if not regions or regions == ["home"] else sorted(available) if regions == ["all"] else sorted(set(regions))
     if not selected or any(region not in available for region in selected):
@@ -62,6 +63,8 @@ def collect_inventory(reader, output, regions=None):
                 raise ValueError("Identificadores repetidos na descoberta Search.")
             operations.append({"operation": "SearchResources", "region": region, "status": "passed", "returned": len(indexed)})
         except Exception as exc:
+            if getattr(exc, "status", None) == 401:
+                raise
             operations.append({"operation": "SearchResources", "region": region, **safe_error(exc)})
             search_complete = False
             continue
@@ -97,6 +100,8 @@ def collect_inventory(reader, output, regions=None):
                               detail_status="passed", source="OCI_COMPUTE" if item.resource_type == "Instance" else "OCI_BLOCK_STORAGE")
                 operations.append({"operation": operation, "region": region, "status": "passed", "resource_id": item.identifier})
             except Exception as exc:
+                if getattr(exc, "status", None) == 401:
+                    raise
                 record.update(shape=None, ocpus=None, memory_gbs=None, size_gbs=None)
                 operations.append({"operation": operation, "region": region, "resource_id": item.identifier, **safe_error(exc)})
             # Não serializa tags, metadata, user_data ou o objeto completo do SDK.

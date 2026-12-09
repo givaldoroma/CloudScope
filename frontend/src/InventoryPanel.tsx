@@ -1,3 +1,4 @@
+import RegionalCoverage from './RegionalCoverage';
 import { useEffect, useRef, useState } from 'react';
 import { loadInventory, staticMode } from './data';
 import { inventoryFilters, typeName, type Inventory, type InventoryFilters, type InventoryRecord } from './inventory';
@@ -30,7 +31,7 @@ export default function InventoryPanel() {
   return <section id="inventory" className="inventory-page">
     <div className="page-heading"><div><div className="eyebrow"><span /> VISIBILIDADE DE RECURSOS</div><h1>Inventário de recursos</h1><p>Compute e volumes nas regiões consultadas.</p></div><button className="button secondary" disabled={loading} onClick={() => setRefresh(value => value + 1)} title="Reler a coleta armazenada neste computador"><Icon name="refresh" size={16} />Atualizar</button></div>
     <div className="context-line"><span><span className="online-dot" />{staticMode || metadata?.kind === 'synthetic' ? 'Demonstração · recursos inteiramente fictícios' : 'Inventário local · somente leitura'}</span><span className="subtle-pill">Cobertura parcial</span></div>
-    {metadata && <p className="inventory-caption">Coleta: {dateTime(metadata.collected_at)} <span>·</span> Regiões: {metadata.regions.join(', ')}</p>}
+    {metadata &&<p className="inventory-caption">{metadata.regional_mode?<>Conjunto regional atualizado em {dateTime(metadata.snapshot_updated_at??metadata.collected_at)}. Datas de cada snapshot na cobertura abaixo.</>:<>Coleta: {dateTime(metadata.collected_at)} · Regiões: {metadata.regions.join(", ")}</>}</p>}
     <section className="filter-panel" aria-label="Filtros do inventário"><div className="filter-heading"><Icon name="filter" size={17} /><strong>Seu inventário</strong><span>Contagens acompanham o recorte</span><button onClick={() => setFilters({ ...inventoryFilters })}>Limpar filtros</button></div><div className="inventory-filters">
       <label>Tipo<select aria-label="Tipo de recurso" value={filters.resource_type} onChange={e => change('resource_type', e.target.value)}><option value="">Todos os tipos</option>{data?.options?.types.map(value => <option key={value} value={value}>{typeName(value)}</option>)}</select></label>
       <label>Região<select aria-label="Região do inventário" value={filters.region} onChange={e => change('region', e.target.value)}><option value="">Todas as consultadas</option>{data?.options?.regions.map(value => <option key={value}>{value}</option>)}</select></label>
@@ -41,7 +42,7 @@ export default function InventoryPanel() {
     {error ? <div className="error-panel" role="alert"><Icon name="info" /><div><strong>Não foi possível exibir o inventário</strong><p>{error}</p><button onClick={() => setRefresh(value => value + 1)}>Tentar novamente</button></div></div>
       : data?.status === 'no_data' || data?.status === 'failed' ? <div className="empty-panel"><Icon name="cloud" size={36} /><h2>{data.status === 'failed' ? 'Consulta não concluída' : 'Nenhum inventário coletado'}</h2><p>{data.status === 'failed' ? 'A última tentativa não publicou uma coleta válida. Confira os acessos registrados abaixo.' : 'Faça a primeira coleta com o roteiro do inventário.'} A falta de resultados não confirma ausência de recursos.</p></div>
       : data && <div className={loading ? 'is-loading' : ''} aria-busy={loading}>
-        {latestFailed && <div className="inventory-warning" role="status"><Icon name="info" size={18} /><span>A última tentativa não foi concluída. Esta visão mantém a coleta anterior de {metadata ? dateTime(metadata.collected_at) : 'data não disponível'}.</span></div>}
+        {latestFailed && <div className="inventory-warning" role="status"><Icon name="info" size={18} /><span>Há atualização não confirmada. Snapshots válidos permanecem visíveis; confira a cobertura. Data do snapshot mais antigo: {metadata ? dateTime(metadata.collected_at) : 'data não disponível'}.</span></div>}
         {!!metadata?.detail_failures && <div className="inventory-warning" role="status"><Icon name="info" size={18} /><span>{metadata.detail_failures} recursos têm apenas dados do índice de busca; a consulta de detalhes não foi confirmada.</span></div>}
         <section className="metrics inventory-metrics" aria-label="Indicadores do inventário">{([
           ['Recursos identificados', summary?.observed, 'Neste recorte da busca', 'cloud'],
@@ -60,11 +61,12 @@ export default function InventoryPanel() {
         </section>
       </div>}
     {(metadata || data?.last_attempt) && <details className="panel inventory-coverage"><summary>Regiões, fontes e acessos</summary><p>Descoberta pelo OCI Resource Search e confirmação pelas APIs Compute e Block Volume. O índice tem consistência eventual e retorna somente recursos acessíveis à identidade. A cobertura é limitada às regiões e tipos consultados; não é inventário completo da conta.</p><p>Capacidade é metadado do recurso, sem cálculo de consumo ou custo. Bancos e vínculos CDB/PDB ficam na área Bancos e CDB/PDB. Anexos de discos não fazem parte desta coleta.</p><div className="table-scroll"><table><thead><tr><th>Consulta</th><th>Região</th><th>Chamadas</th><th>Resultado</th></tr></thead><tbody>{(data?.last_attempt?.operations ?? metadata?.operations ?? []).map((item, index) => <tr key={index}><td>{item.operation}</td><td>{item.region}</td><td>{item.calls}</td><td>{item.status === 'passed' ? 'Concluída' : `${item.http_status ?? 'Sem status HTTP'} ${item.code ?? 'Indisponível'}`}</td></tr>)}</tbody></table></div></details>}
+    <RegionalCoverage rows={metadata?.regional_coverage??data?.last_attempt?.regional_coverage} module="Compute e volumes" onSelect={region=>setFilters({...inventoryFilters,region})}/>
     <dialog ref={dialog} className="detail-dialog" onCancel={() => setDetail(null)} onClick={e => { if (e.target === dialog.current) setDetail(null); }}><div className="dialog-top"><span className="dialog-icon"><Icon name="cloud" size={25} /></span><button className="icon-button" aria-label="Fechar detalhes do recurso" onClick={() => setDetail(null)}><Icon name="close" /></button></div>{detail && <><div className="eyebrow">RECURSO OBSERVADO</div><h2>{detail.display_name ?? typeName(detail.resource_type)}</h2><dl>{([
       ['Tipo', typeName(detail.resource_type)], ['Identificador', detail.resource_id], ['Estado', detail.state ?? 'Não informado'],
       ['Região', detail.region], ['Compartimento', detail.compartment_name ?? detail.compartment_id], ['Identificador do compartimento', detail.compartment_id],
       ['Domínio de disponibilidade', detail.availability_domain ?? 'Não informado'], ['Criação', detail.time_created ? dateTime(detail.time_created) : 'Não informada'],
-      ['Shape', detail.shape ?? 'Não se aplica ou não informado'], ['Fonte do registro', detail.source],
+      ['Coleta deste registro',detail.observed_at?dateTime(detail.observed_at):'Não informada'], ['Shape', detail.shape ?? 'Não se aplica ou não informado'], ['Fonte do registro', detail.source],
       ['Consulta de detalhe', detail.detail_status === 'passed' ? 'Confirmada na coleta' : 'Não confirmada; metadados do índice'],
     ] as [string, string][]).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></>}</dialog>
   </section>;

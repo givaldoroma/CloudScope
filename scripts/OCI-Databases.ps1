@@ -10,6 +10,11 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $costStore = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Store)
 $bankStore = Join-Path (Split-Path $costStore -Parent) 'databases'
+$regionalManifest = Join-Path $bankStore 'manifest.json'
+if ((Test-Path -LiteralPath $regionalManifest) -and ((Get-Content -LiteralPath $regionalManifest -Raw | ConvertFrom-Json).PSObject.Properties.Name -contains 'regional_mode')) {
+    & (Join-Path $PSScriptRoot 'OCI-RegionalSync.ps1') -Scope $Scope -Profile $Profile -Regions $Regions -Modules databases -Store $costStore -RefreshExisting
+    return
+}
 $collector = Get-CollectorPython
 $python = Get-ProjectPython
 $arguments = @((Join-Path $root 'collector/cli.py'), '--profile', $Profile)

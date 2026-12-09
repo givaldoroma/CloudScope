@@ -12,6 +12,7 @@ import duckdb
 from .formats import DataError
 from .ingest import parse_time, stamp, writer_lock
 from .inventory import account_for_cost_store, operations_summary
+from .regional import REGIONAL_PROFILES, decorate_view
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = "oci-databases-v1"
@@ -178,6 +179,8 @@ def import_databases(folder, store, expected_account=None):
     with writer_lock(store):
         manifest_path, attempt_path = store / "manifest.json", store / "last-attempt.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else None
+        if manifest and manifest.get("regional_mode"):
+            raise DataError("Base regional consolidada: use OCI-RegionalSync.ps1 para atualizar sem perder regiões.")
         previous_attempt = json.loads(attempt_path.read_text(encoding="utf-8")) if attempt_path.exists() else None
         for previous in (manifest, previous_attempt):
             if previous and (previous.get("account_hash") != meta["account_hash"] or previous.get("kind") != meta["data_kind"]):
@@ -237,10 +240,10 @@ def database_dashboard(store, *, expected_account=None, classification=None, reg
             raise DataError("Bancos e demais bases pertencem a contas diferentes.")
     public_attempt = {key: attempt[key] for key in ("status", "checked_at", "regions", "operations")} if attempt else None
     if not manifest:
-        return {"status": "failed" if attempt and attempt["status"] != "passed" else "no_data", "metadata": None,
+        return decorate_view({"status": "failed" if attempt and attempt["status"] != "passed" else "no_data", "metadata": None,
                 "last_attempt": public_attempt, "options": None, "summary": None, "records": [],
-                "pagination": {"page": 1, "page_size": page_size, "total": None, "pages": 0}}
-    if manifest.get("profile") != PROFILE or manifest.get("version") != 1:
+                "pagination": {"page": 1, "page_size": page_size, "total": None, "pages": 0}}, attempt=attempt, selected_region=region)
+    if manifest.get("profile") not in (PROFILE,REGIONAL_PROFILES[PROFILE]) or manifest.get("version") != 1:
         raise DataError("Manifesto de bancos incompatível.")
     current = manifest["current"]
     path = (store / current["parquet"]).resolve()
@@ -267,9 +270,9 @@ def database_dashboard(store, *, expected_account=None, classification=None, reg
         cursor = connection.execute("SELECT b.*,coalesce(p.db_unique_name,p.display_name) AS parent_name,p.detail_status AS parent_detail_status FROM classified b LEFT JOIN banks p ON b.parent_id=p.resource_id AND b.region=p.region" + where + " ORDER BY b.display_name NULLS LAST,b.region,b.resource_id LIMIT ? OFFSET ?", [*args, page_size, (selected_page-1)*page_size])
         columns = [item[0] for item in cursor.description]
         records = [dict(zip(columns, row)) for row in cursor.fetchall()]
-    return {"status": "available" if counts[0] else "no_matches" if any((classification, region, compartment, container, state, detail_status, q.strip())) else "empty_index",
-            "metadata": {"kind": manifest["kind"], "profile": PROFILE, "collected_at": current["collected_at"], "regions": current["regions"],
+    return decorate_view({"status": "available" if counts[0] else "no_matches" if any((classification, region, compartment, container, state, detail_status, q.strip())) else "empty_index",
+            "metadata": {"kind": manifest["kind"], "profile": manifest['profile'], "collected_at": current["collected_at"], "regions": current["regions"],
                          "version": hashlib.sha256(json.dumps(current, sort_keys=True).encode()).hexdigest(), "complete_tenancy": False,
                          "sql_used": False, "source": "OCI Search + Database APIs", "operations": current["operations"], "detail_failures": current["detail_failures"]},
             "last_attempt": public_attempt, "options": options, "summary": dict(zip(("observed", "verified", "databases", "cdbs", "pdbs", "classification_unknown", "pdbs_verified"), counts)),
-            "records": records, "pagination": {"page": selected_page, "page_size": page_size, "total": counts[0], "pages": pages}}
+            "records": records, "pagination": {"page": selected_page, "page_size": page_size, "total": counts[0], "pages": pages}}, current, attempt, region)
