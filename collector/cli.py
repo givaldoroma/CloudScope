@@ -9,6 +9,7 @@ from pathlib import Path
 from oci_reader import GROUPS, OCIReader, safe_error, utc_now
 from cost_reports import console_result, test_cost_reports
 from csv_download import download_reports
+from inventory_reader import collect_inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,6 +68,10 @@ def main():
     download.add_argument("--scope", choices=["tenancy"], required=True)
     download.add_argument("--max-files", type=int, choices=range(1, 5), default=2)
     download.add_argument("--output", type=Path, default=ROOT / "data/oci-lab/csv-validation/captures")
+    inventory = commands.add_parser("inventory", help="Inventário parcial de Compute e volumes, somente leitura")
+    inventory.add_argument("--scope", choices=["tenancy"], required=True)
+    inventory.add_argument("--regions", nargs="+", default=["home"])
+    inventory.add_argument("--output", type=Path, default=ROOT / "data/oci-lab/inventory/captures")
     args = parser.parse_args()
     try:
         reader = OCIReader(args.config_file, args.profile)
@@ -82,6 +87,8 @@ def main():
         elif args.command == "reports-download":
             reader.discover()
             result = download_reports(reader, args.output, args.max_files)
+        elif args.command == "inventory":
+            result = collect_inventory(reader, args.output, args.regions)
         else:
             reader.discover()
             reader.check_cost_reports()

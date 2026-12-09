@@ -7,6 +7,8 @@ from pathlib import Path
 from cloudscope.analytics import snapshot
 from cloudscope.demo import generate
 from cloudscope.ingest import import_file
+from cloudscope.inventory import inventory_dashboard
+from cloudscope.inventory_demo import generate_inventory_demo
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,6 +24,11 @@ def main():
         target = ROOT / "frontend/public/demo.json"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        generate_inventory_demo(root / "inventory")
+        inventory = inventory_dashboard(root / "inventory")
+        if inventory["metadata"]["kind"] != "synthetic" or inventory["summary"]["observed"] != 8:
+            raise ValueError("A publicação do inventário aceita somente os oito recursos fictícios internos.")
+        (target.parent / "inventory-demo.json").write_text(json.dumps(inventory, ensure_ascii=False, indent=2), encoding="utf-8")
         print("Snapshot público gerado exclusivamente com dados fictícios: 84 registros, USD 1333.50000000.")
 
 

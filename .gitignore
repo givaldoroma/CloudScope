@@ -30,6 +30,7 @@ manifest.json
 .write.lock
 .manifest-*.tmp
 frontend/public/demo.json
+frontend/public/inventory-demo.json
 .test-build/
 dist-demo/
 .runtime/
