@@ -1,6 +1,11 @@
 # Registro de mudanças
 
-## Próxima entrega — Teste de acesso aos relatórios CSV
+## Próxima entrega — Acesso e auditoria dos relatórios CSV
+
+- Auditoria de arquivos completos pelo novo OCI-ValidateCsv: limites de download/descompactação, tamanho/MD5/SHA-256, conferência de todas as linhas, somas Decimal/inteira/Parquet e testes de importação/repetição em bases isoladas.
+- Perfil CSV v2 opcional com dois aliases de cabeçalho comprovados e DECIMAL(38,18); v1 preservado. Mistura de perfis e arredondamento silencioso recusados.
+- Linhas rejeitadas preservadas em Parquet de auditoria separado do painel. Moeda ausente, inclusive em custo zero, e correções bloqueiam a publicação financeira do arquivo inteiro.
+- Referências de correção localizadas e ramificações/ciclos reportados sem presumir regra de substituição ou estorno. A auditoria real reconciliou somas literais, mas não aprovou a ingestão financeira dos arquivos.
 
 - Novo `OCI-TestReports.ps1 -Scope Tenancy` para verificar ListObjects e GetObject pelo SDK na home region, sem importar custos ou alterar IAM.
 - Download limitado a 64 KiB, inspeção limitada do cabeçalho e diagnóstico privado fora do Git; falha de acesso e listagem vazia não são tratadas como sucesso ou consumo zero.

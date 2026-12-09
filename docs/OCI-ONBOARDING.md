@@ -10,7 +10,7 @@ O primeiro teste real foi executado em conta de laboratório com escopo da tenan
 
 | Fonte | Estado e interpretação |
 | --- | --- |
-| CSV/CSV.GZ de relatório proprietário OCI | Importador manual da fase 1 mantido, perfil restrito oci-proprietary-v1, oito casas decimais. Em 09/12/2026, ListObjects e GetObject de uma amostra foram confirmados no laboratório após a aplicação manual da política de leitura. O cabeçalho proprietário foi reconhecido; linhas e totais do CSV real ainda não foram validados nem importados. |
+| CSV/CSV.GZ de relatório proprietário OCI | Acesso confirmado após política manual. O importador padrão v1 mantém oito casas; o opcional v2 aceita variantes conhecidas e até 18 casas. Arquivos completos tiveram suas linhas e somas literais conferidas em auditoria, mas moedas ausentes e correções bloquearam sua importação financeira. Veja CSV-VALIDATION. |
 | API Cost Analysis pelo SDK | Fonte conectada nesta entrega. Query COST, agregação DAILY, agrupamento por serviço, região e compartmentId. Perfil oci-usage-api-v1, precisão de até 18 casas, snapshots diários revisáveis. |
 
 Uma base local aceita somente uma fonte, conta e tipo. O importador impede misturar CSV com API, e uma mudança de conta exige outra pasta. O coletor consulta **custos da tenancy inteira**: `-Scope Tenancy` é explícito. Filtros no painel não restringem a permissão IAM nem autorizam coletar uma conta para a qual só se tem autorização parcial.
@@ -140,6 +140,8 @@ Para reproduzir a correção no cliente, primeiro teste as permissões existente
 No laboratório, a listagem inicialmente retornava 404. Uma política que atendia a um dos grupos da sessão tinha outro destino, e as regras com o destino Oracle correto não atendiam aos grupos atuais da identidade. Após o responsável criar a política adicional no compartimento raiz para um grupo de custos existente, a verificação confirmou as duas operações e reconheceu o cabeçalho proprietário. Esse resultado valida o acesso no laboratório; cada cliente precisa da própria verificação, e o teste não substitui a validação financeira do CSV.
 
 ## Arquivos locais, limites e reprodução
+
+Antes da liberação de CSV no cliente, execute `scripts/OCI-ValidateCsv.ps1 -Scope Tenancy`. O teste completo e o resultado bloqueado da auditoria real estão descritos em [CSV-VALIDATION](CSV-VALIDATION.md). `passed` no teste de acesso não é aprovação financeira do conteúdo. Não reutilize Parquet de auditoria como base de custos nem combine seus totais com os de Cost Analysis.
 
 `data/oci-lab/captures/` guarda respostas e diagnóstico; `data/oci-lab/store/` guarda Parquets, cópias brutas e manifesto. Todo esse conteúdo é ignorado pelo Git. Capturas/snapshots reais são recusados dentro de diretórios públicos do repositório. O publicador do Pages cria o exemplo fictício do zero e não lê essa base.
 

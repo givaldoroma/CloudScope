@@ -18,6 +18,23 @@ REQUIRED = (
     "lineItem/backReferenceNo",
 )
 MAX_BYTES = 32 * 1024 * 1024
+CSV_PROFILES = ("oci-proprietary-v1", "oci-proprietary-v2")
+ALIASES_V2 = {"lineItem/tenantId": "lineItem/TenantId",
+              "lineItem/backreferenceNo": "lineItem/backReferenceNo"}
+
+
+def profile_scale(profile: str) -> int:
+    if profile not in CSV_PROFILES:
+        raise DataError("Perfil CSV não suportado.")
+    return 18 if profile == "oci-proprietary-v2" else 8
+
+
+def canonical_headers(headers: list[str], profile: str) -> list[str]:
+    profile_scale(profile)
+    mapped = [ALIASES_V2.get(name, name) if profile == "oci-proprietary-v2" else name for name in headers]
+    if len(mapped) != len(set(mapped)):
+        raise DataError("Cabeçalhos duplicados ou ambíguos após mapear variantes conhecidas.")
+    return mapped
 
 
 def read_source(path: Path) -> bytes:
@@ -40,7 +57,7 @@ def csv_reader(data: bytes) -> csv.DictReader:
     return csv.DictReader(io.StringIO(text, newline=""), strict=True)
 
 
-def inspect_bytes(data: bytes) -> dict:
+def inspect_bytes(data: bytes, profile: str = "oci-proprietary-v1") -> dict:
     reader = csv_reader(data)
     headers = reader.fieldnames or []
     if not headers or len(headers) != len(set(headers)):
@@ -51,11 +68,14 @@ def inspect_bytes(data: bytes) -> dict:
         detected = "focus"
     else:
         detected = "unknown"
-    missing = [name for name in REQUIRED if name not in headers]
-    return {"detected_format": detected, "supported_profile": "oci-proprietary-v1",
+    canonical = canonical_headers(headers, profile)
+    missing = [name for name in REQUIRED if name not in canonical]
+    return {"detected_format": detected, "supported_profile": profile,
             "supported": detected == "oci-proprietary" and not missing,
-            "columns": headers, "missing_columns": missing}
+            "columns": headers, "missing_columns": missing,
+            "mapped_columns": {old: new for old, new in zip(headers, canonical) if old != new},
+            "precision_scale": profile_scale(profile)}
 
 
-def inspect_file(path: Path) -> dict:
-    return inspect_bytes(read_source(path))
+def inspect_file(path: Path, profile: str = "oci-proprietary-v1") -> dict:
+    return inspect_bytes(read_source(path), profile)

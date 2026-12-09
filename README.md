@@ -73,6 +73,8 @@ O modo local nunca troca silenciosamente para a demonstração quando a API falh
 
 O acesso aos relatórios CSV também pode ser testado por `scripts/OCI-TestReports.ps1 -Scope Tenancy`: listagem e download de uma amostra limitada, sem importação. As duas operações foram confirmadas no laboratório após uma política de leitura aplicada manualmente pelo responsável. Veja o [roteiro para replicar no cliente](docs/OCI-ONBOARDING.md#testar-acesso-aos-csvs-antes-de-replicar). Linhas e totais de CSV real ainda precisam de validação própria.
 
+Para conferir arquivos completos, use `scripts/OCI-ValidateCsv.ps1 -Scope Tenancy` após login, dentro da pasta do projeto. A [auditoria CSV](docs/CSV-VALIDATION.md) preserva todas as linhas, confronta somas decimais/inteiras/Parquet e testa a importação em bases separadas. O perfil opcional `oci-proprietary-v2` aceita variantes conhecidas de cabeçalho e até 18 casas, sem arredondamento. Os arquivos reais auditados apresentaram moedas ausentes e correções e foram bloqueados para importação financeira; reconciliação das somas literais não é aprovação para uso no cliente.
+
 Após preparar e autenticar a conta autorizada, `scripts/OCI-Sync.ps1 -Scope Tenancy` consulta um dia UTC (padrão: hoje menos dois dias). Use `-Day` para escolher outro dia passado. Repetir a coleta do mesmo dia não acumula revisões. Para abrir a base real, encerre a demo e use `scripts/Start.ps1 -Store .\data\oci-lab\store`. `scripts/OCI-Status.ps1` informa cobertura e falhas; `-Compartments` lista os compartimentos retornados pelo IAM.
 
 Siga [REPLICATION](docs/REPLICATION.md): clone o código, registre a revisão usada, recrie as dependências e valide primeiro o exemplo fictício. Para repetir exatamente uma entrega, selecione o commit completo registrado ou a referência de versão publicada. **Código, dados locais e credenciais são tratados separadamente.**
@@ -81,7 +83,7 @@ Para usar uma base CSV já importada, encerre a instância demo e inicie com `sc
 
 ## Limites e transparência
 
-- Perfis separados: `oci-proprietary-v1` para CSV manual (8 casas) e `oci-usage-api-v1` para snapshots da API (até 18 casas). FOCUS e correções marcadas em CSV são recusados.
+- Perfis separados: `oci-proprietary-v1` para CSV manual (8 casas), `oci-proprietary-v2` opcional para variantes conhecidas de CSV (até 18 casas) e `oci-usage-api-v1` para snapshots da API (até 18 casas). FOCUS e correções marcadas em CSV são recusados. Bases existentes não são convertidas automaticamente.
 - O coletor consulta custos da tenancy inteira, com escopo explicitamente autorizado. Não altera IAM ou recursos. O acesso ao bucket de relatórios CSV é verificado separadamente e pode estar indisponível mesmo quando Cost Analysis funciona.
 - Uma origem/tenancy/tipo por base; moedas isoladas. Nenhuma projeção ou conversão cambial.
 - Dados fictícios, observados e parciais têm identificação própria. Completude não é presumida. Sem registros, custo é nulo; falha de leitura produz erro, nunca consumo zero.

@@ -10,7 +10,7 @@ O identificador usage-api é derivado do agrupamento; não é uma referência de
 
 ## Perfil suportado na fase 1
 
-**oci-proprietary-v1** é um recorte restrito do formato proprietário dos relatórios de custos OCI. O esquema foi definido a partir da [documentação oficial Oracle](https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/costusagereportsoverview.htm) e da inspeção do exemplo fictício gerado. Nenhum arquivo real foi fornecido. Isso não representa suporte completo a qualquer relatório OCI.
+**oci-proprietary-v1** é um recorte restrito do formato proprietário dos relatórios de custos OCI. O esquema inicial foi definido a partir da [documentação oficial Oracle](https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/costusagereportsoverview.htm) e da inspeção do exemplo fictício gerado. A auditoria real posterior motivou o perfil opcional v2 descrito abaixo. Isso não representa suporte completo a qualquer relatório OCI.
 
 Entrada: CSV separado por vírgulas, UTF-8 (BOM aceito), com cabeçalho; opcionalmente CSV.GZ. Limites: 32 MiB descompactados e 100.000 registros por arquivo. Cabeçalhos são sensíveis a maiúsculas/minúsculas. FOCUS é identificado pelos campos `BilledCost`, `BillingCurrency` e `ChargePeriodStart` e recusado. Formatos desconhecidos também são recusados. A inspeção do cabeçalho não substitui a validação das linhas.
 
@@ -34,11 +34,19 @@ Colunas extras são aceitas e preservadas no CSV bruto local. Entram na assinatu
 
 ## Custo, precisão e ajustes
 
+### Perfil adicional v2 e auditoria de CSV real
+
+O perfil opcional `oci-proprietary-v2` preserva até 18 casas em DECIMAL(38,18), sem float, e aceita somente as variantes `lineItem/tenantId` e `lineItem/backreferenceNo`, mapeadas para os nomes canônicos em memória. Cabeçalhos ambíguos ou duplicados são recusados. O CSV bruto permanece intacto; bases v1/v2/API são separadas. V1 continua sendo o padrão de oito casas, inclusive para a demonstração fictícia.
+
+A auditoria real confirmou que cabeçalho reconhecido não basta: os arquivos selecionados têm moedas ausentes e linhas de correção. As somas literais foram reconciliadas e todas as linhas foram preservadas em Parquet de auditoria, mas a importação financeira desses arquivos continua recusada. Veja [CSV-VALIDATION](CSV-VALIDATION.md) para o comando, o significado de `blocked` e os limites. O Parquet de auditoria contém linhas rejeitadas e não deve ser usado como base do painel. Uma moeda ausente não é preenchida nem mesmo quando o custo literal é zero.
+
+As regras abaixo descrevem o perfil v1; no v2, somente a escala passa a 18 e são reconhecidos os dois aliases documentados. Validação de moeda, correções, referências, origem e tipo permanece igualmente restrita.
+
 No perfil CSV, o único campo agregado é `cost/myCost`. Não somamos `cost/myCostOverage` nem `cost/attributedCost` novamente. Atribuição por banco/PDB fica para uma entrega própria. Não há reconciliação com fatura contratual: a reconciliação deste perfil é com as linhas e valores do arquivo importado.
 
 O custo é convertido com Decimal e armazenado como DECIMAL(28,8), sem ponto flutuante. Valores com mais de oito casas são recusados, sem arredondamento silencioso. Totais são apresentados com oito casas; a fase visual poderá formatar a exibição sem alterar os dados. Valores negativos independentes são preservados, mas não são interpretados automaticamente como substituição de outro registro.
 
-A fonte OCI tem campos para encadear correções. Sem um arquivo real e uma semântica validada, **qualquer indicador de correção ou backReferenceNo preenchido recusa o arquivo inteiro**. Referências já importadas com conteúdo diferente também são recusadas. Não se presume se a linha substitui, estorna ou complementa a anterior. A validação dessas regras e variantes históricas de nomes de coluna é requisito para ampliar o perfil antes de uso operacional com cliente.
+A fonte OCI tem campos para encadear correções. Enquanto a semântica financeira não estiver validada, **qualquer indicador de correção ou backReferenceNo preenchido recusa o arquivo inteiro** em ambos os perfis CSV. Referências já importadas com conteúdo diferente também são recusadas. Não se presume se a linha substitui, estorna ou complementa a anterior. A auditoria localiza referências e ramificações sem aplicar uma regra de faturamento. Essa validação é requisito antes de ampliar o tratamento de ajustes para uso operacional com cliente.
 
 ## Origem, tipo e cobertura
 
