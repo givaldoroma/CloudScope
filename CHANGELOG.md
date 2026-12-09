@@ -1,5 +1,13 @@
 # Registro de mudanças
 
+## Próxima entrega — Teste de acesso aos relatórios CSV
+
+- Novo `OCI-TestReports.ps1 -Scope Tenancy` para verificar ListObjects e GetObject pelo SDK na home region, sem importar custos ou alterar IAM.
+- Download limitado a 64 KiB, inspeção limitada do cabeçalho e diagnóstico privado fora do Git; falha de acesso e listagem vazia não são tratadas como sucesso ou consumo zero.
+- Testes offline de acesso, erros, privacidade e limites, compatíveis com o ambiente isolado do coletor e Windows PowerShell 5.1.
+- Roteiro para o administrador revisar grupo, destino Oracle e política no compartimento raiz antes de repetir a verificação no cliente.
+- Acesso confirmado no laboratório após aplicação manual da política de leitura. Cabeçalho proprietário reconhecido, sem validação financeira ou importação de CSV real.
+
 ## 0.3.0 — Integração de custos OCI pelo SDK
 
 - Coletor SDK OCI isolado em Python 3.13; aplicação mantida no Python 3.14.

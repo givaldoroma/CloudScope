@@ -24,7 +24,8 @@ try {
         'scripts/OCI-Status.ps1', 'scripts/OCI-Refresh.ps1', 'scripts/Test-OCI.ps1',
         'collector/oci_reader.py', 'collector/cli.py', 'collector/tests/test_reader.py',
         'requirements-oci.txt', 'requirements-oci.lock.txt', 'backend/cloudscope/usage_api.py',
-        'backend/tests/test_usage_api.py'
+        'backend/tests/test_usage_api.py', 'scripts/OCI-TestReports.ps1',
+        'collector/cost_reports.py', 'collector/tests/test_cost_reports.py'
     )
     foreach ($path in $required) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Arquivo ausente: $path" }

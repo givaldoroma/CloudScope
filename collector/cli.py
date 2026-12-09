@@ -7,6 +7,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from oci_reader import GROUPS, OCIReader, safe_error, utc_now
+from cost_reports import console_result, test_cost_reports
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -58,6 +59,9 @@ def main():
     costs.add_argument("--output", type=Path, default=ROOT / "data/oci-lab/captures")
     status = commands.add_parser("status")
     status.add_argument("--output", type=Path, default=ROOT / "data/oci-lab/connection.local.json")
+    reports = commands.add_parser("reports", help="Testar listagem e download limitado dos CSVs, sem importação")
+    reports.add_argument("--scope", choices=["tenancy"], required=True)
+    reports.add_argument("--output", type=Path, default=ROOT / ".runtime/oci/cost-reports")
     args = parser.parse_args()
     try:
         reader = OCIReader(args.config_file, args.profile)
@@ -65,6 +69,11 @@ def main():
             raise ValueError("O perfil aponta para outra conta. Use uma base local separada.")
         if args.command == "costs":
             result = collect(reader, args.day, args.output)
+        elif args.command == "reports":
+            reader.discover()
+            result = console_result(test_cost_reports(reader, args.output))
+            print(json.dumps(result, ensure_ascii=True, indent=2))
+            return 0 if result["status"] == "passed" else 1
         else:
             reader.discover()
             reader.check_cost_reports()

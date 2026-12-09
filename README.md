@@ -71,6 +71,8 @@ O modo local nunca troca silenciosamente para a demonstração quando a API falh
 
 **Fase 3 implementada:** diagnóstico local, login temporário e coleta de custos pela API Cost Analysis, com reconciliação e revisão de snapshots diários. Siga [OCI-ONBOARDING](docs/OCI-ONBOARDING.md). O coletor opcional usa Python 3.13/SDK OCI em `.venv-oci`; a aplicação permanece em Python 3.14. Configuração e tokens ficam fora do repositório. O coletor não é necessário para usar a demonstração fictícia.
 
+O acesso aos relatórios CSV também pode ser testado por `scripts/OCI-TestReports.ps1 -Scope Tenancy`: listagem e download de uma amostra limitada, sem importação. As duas operações foram confirmadas no laboratório após uma política de leitura aplicada manualmente pelo responsável. Veja o [roteiro para replicar no cliente](docs/OCI-ONBOARDING.md#testar-acesso-aos-csvs-antes-de-replicar). Linhas e totais de CSV real ainda precisam de validação própria.
+
 Após preparar e autenticar a conta autorizada, `scripts/OCI-Sync.ps1 -Scope Tenancy` consulta um dia UTC (padrão: hoje menos dois dias). Use `-Day` para escolher outro dia passado. Repetir a coleta do mesmo dia não acumula revisões. Para abrir a base real, encerre a demo e use `scripts/Start.ps1 -Store .\data\oci-lab\store`. `scripts/OCI-Status.ps1` informa cobertura e falhas; `-Compartments` lista os compartimentos retornados pelo IAM.
 
 Siga [REPLICATION](docs/REPLICATION.md): clone o código, registre a revisão usada, recrie as dependências e valide primeiro o exemplo fictício. Para repetir exatamente uma entrega, selecione o commit completo registrado ou a referência de versão publicada. **Código, dados locais e credenciais são tratados separadamente.**
