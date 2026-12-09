@@ -1,6 +1,8 @@
 # Diagnóstico da fase 0
 
-Atualização 0.6.0, fase 4C: PR #7 consolidado e inventário ampliado em lotes regionais somente leitura. Snapshots anteriores foram preservados e os módulos executados nas regiões READY, com consultas vazias e detalhes não confirmados registrados. A consolidação reconciliou os valores do Parquet e manteve datas por região. Nenhum dado real integra a demonstração ou o Git; a evidência detalhada fica no relatório privado da execução.
+Atualização 0.7.0, bloco 6A: PR #8 consolidado; configuração e histórico de backups consultados somente leitura, com fontes não exaustivas e sem teste de restauração. As evidências do laboratório permanecem privadas.
+
+Validação anterior 0.6.0, fase 4C: PR #7 consolidado e inventário ampliado em lotes regionais somente leitura. Snapshots anteriores foram preservados e os módulos executados nas regiões READY, com consultas vazias e detalhes não confirmados registrados. A consolidação reconciliou os valores do Parquet e manteve datas por região. Nenhum dado real integra a demonstração ou o Git; a evidência detalhada fica no relatório privado da execução.
 
 Atualização 0.5.0, fase 4B: metadados de bancos, CDBs, PDBs e autônomos foram consultados no laboratório pelas APIs de Database, com versões por Database Home e vínculos preservados. A busca e a listagem PDB foram cruzadas e reconciliadas com Parquet, sem SQL remoto. Detalhes não confirmados permaneceram sinalizados, sem interpretar 404 como exclusão. O script nativo PowerShell 5.1 foi exercitado, sem novas políticas ou instalação global. Identificadores, nomes, períodos e contagens reais ficam apenas nas evidências privadas.
 

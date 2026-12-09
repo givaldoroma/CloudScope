@@ -122,3 +122,7 @@ O laboratório confirmou listagem, download de amostra e reconhecimento de cabe�
 - `data/client/store/`: eventual base real separada.
 
 Todos ficam fora do Git. A data de modificação local registrada não é a data de atualização confirmada pela Oracle. Para backup privado, aguarde o fim da importação e copie a pasta completa da base, incluindo `manifest.json`, `raw/` e `parquet/`. Não envie a cópia ao GitHub.
+
+## Backups e políticas
+
+Após bancos e cobertura regional, siga [BACKUPS](BACKUPS.md) com identidade própria e apenas leitura. Compare configuração, histórico e herança CDB/PDB; registre lacunas de fonte e não classifique conformidade sem metas aprovadas. Não copie capturas ou sessões do laboratório.
