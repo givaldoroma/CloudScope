@@ -7,6 +7,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from oci_reader import GROUPS, OCIReader, safe_error, utc_now
+from cost_reports import console_result, test_cost_reports
+from csv_download import download_reports
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -58,6 +60,13 @@ def main():
     costs.add_argument("--output", type=Path, default=ROOT / "data/oci-lab/captures")
     status = commands.add_parser("status")
     status.add_argument("--output", type=Path, default=ROOT / "data/oci-lab/connection.local.json")
+    reports = commands.add_parser("reports", help="Testar listagem e download limitado dos CSVs, sem importação")
+    reports.add_argument("--scope", choices=["tenancy"], required=True)
+    reports.add_argument("--output", type=Path, default=ROOT / ".runtime/oci/cost-reports")
+    download = commands.add_parser("reports-download", help="Baixar relatórios completos e limitados, sem importação")
+    download.add_argument("--scope", choices=["tenancy"], required=True)
+    download.add_argument("--max-files", type=int, choices=range(1, 5), default=2)
+    download.add_argument("--output", type=Path, default=ROOT / "data/oci-lab/csv-validation/captures")
     args = parser.parse_args()
     try:
         reader = OCIReader(args.config_file, args.profile)
@@ -65,6 +74,14 @@ def main():
             raise ValueError("O perfil aponta para outra conta. Use uma base local separada.")
         if args.command == "costs":
             result = collect(reader, args.day, args.output)
+        elif args.command == "reports":
+            reader.discover()
+            result = console_result(test_cost_reports(reader, args.output))
+            print(json.dumps(result, ensure_ascii=True, indent=2))
+            return 0 if result["status"] == "passed" else 1
+        elif args.command == "reports-download":
+            reader.discover()
+            result = download_reports(reader, args.output, args.max_files)
         else:
             reader.discover()
             reader.check_cost_reports()

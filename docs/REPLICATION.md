@@ -8,6 +8,10 @@ Use uma pasta de base por conta e fonte. Não copie a sessão do laboratório pa
 
 O teste do coletor é `scripts/Test-OCI.ps1`, offline e com dados fictícios. A CI nunca precisa de tokens ou chaves. O acesso ao CSV de relatórios é independente de Cost Analysis; HTTP 404 não é interpretado como consumo zero.
 
+Para validar o acesso aos relatórios CSV com a sessão do próprio cliente, execute `scripts/OCI-TestReports.ps1 -Scope Tenancy -Profile <PERFIL_DO_CLIENTE> -Store .\data\client\store`. O comando confirma ListObjects e GetObject de uma amostra de até 64 KiB na home region, sem importar custos. Aplique o [roteiro IAM](OCI-ONBOARDING.md#testar-acesso-aos-csvs-antes-de-replicar) somente se necessário, pelo administrador do cliente; não copie o identificador do grupo do laboratório. Guarde o diagnóstico de `.runtime/oci/cost-reports/` como evidência privada junto do commit usado. Acesso e cabeçalho reconhecido não validam linhas, correções ou totais do CSV.
+
+A etapa seguinte é `scripts/OCI-ValidateCsv.ps1 -Scope Tenancy -Profile <PERFIL_DO_CLIENTE> -Store .\data\client\store`, que confere arquivos completos em bases de teste próprias. Leia [CSV-VALIDATION](CSV-VALIDATION.md). No laboratório, a auditoria preservou as linhas e reconciliou as somas literais, mas recusou a publicação financeira por moeda ausente e correções. Esse resultado não libera o CSV para o cliente. O perfil opcional v2 corrige as diferenças comprovadas de cabeçalho/precisão; ele não presume regras para os dados incompletos.
+
 ## Atualização da fase 2
 
 Além do Python, o dashboard precisa de **Node.js 22.12 ou superior, npm e Windows PowerShell 5.1 ou PowerShell 7** no Windows. Referência local/CI: Node 22.13.1. A versão 0.2.1 corrige a execução no terminal nativo 5.1, sem exigir a instalação de outro PowerShell. Em cópia limpa do Git, `Setup.ps1` prepara também o frontend e usa as versões fixadas em `requirements.lock.txt` e `frontend/package-lock.json`.
@@ -79,7 +83,7 @@ Guardar fora do repositório público: commit, data, sistema operacional, versõ
 
 ## CSV real: etapa separada
 
-Não há integração OCI nesta fase. Use somente um arquivo cujo acesso já tenha sido autorizado. Antes de importar, confira [o perfil suportado](DATA.md). No PowerShell, dentro do projeto:
+O teste de acesso pelo SDK baixa somente uma amostra e não faz ingestão automática dos relatórios. Para importar manualmente, use um arquivo completo cujo acesso já tenha sido autorizado. Antes de importar, confira [o perfil suportado](DATA.md). No PowerShell, dentro do projeto:
 
 ```powershell
 $cloudScopeCsv = Read-Host 'Caminho completo do CSV ou CSV.GZ autorizado'
@@ -97,7 +101,7 @@ $cloudScopeSource = Read-Host 'Identificador local e estável desta origem'
 
 Esperado: validação, linhas novas/repetidas e totais por moeda. Confira os totais da fonte com o relatório original. `partial` não declara completude. Cada base aceita apenas uma origem, tenancy e tipo; mantenha cada cliente em sua própria pasta.
 
-Ainda não foi feito teste com CSV real. A primeira validação do cliente deve revisar especialmente os campos de custo e as regras de correção. Entradas que não possam ser interpretadas são recusadas sem publicar parcialmente o lote.
+O laboratório confirmou listagem, download de amostra e reconhecimento de cabeçalho; a ingestão financeira de um CSV real ainda não foi validada. A primeira validação deve revisar especialmente os campos de custo e as regras de correção. Entradas que não possam ser interpretadas são recusadas sem publicar parcialmente o lote.
 
 ## Arquivos locais e backup
 

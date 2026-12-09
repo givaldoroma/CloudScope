@@ -4,6 +4,10 @@
 
 Os relatórios CSV ficam em um namespace/bucket Oracle e exigem acesso específico. A falha não comprova sozinha ausência de relatórios nem uma causa IAM específica. Na validação do laboratório, Cost Analysis respondeu e foi usada como fonte separada, sem alterar políticas. Veja OCI-Status para os endpoints/resultados registrados. Não some o CSV e a API na mesma base.
 
+Atualização de 09/12/2026: após o responsável aplicar uma política de leitura no compartimento raiz para um grupo efetivo da identidade e o destino Oracle correto, ListObjects e GetObject de uma amostra passaram. O cabeçalho proprietário foi reconhecido; nenhuma linha ou total do CSV foi importado. O código não criou nem alterou políticas.
+
+Use `scripts/OCI-TestReports.ps1 -Scope Tenancy` para uma verificação atual de ListObjects e GetObject com amostra limitada; o diagnóstico fica em `.runtime/oci/cost-reports/`. O painel e OCI-Status mostram o diagnóstico da captura importada, que pode ser anterior à correção de acesso. Confira com o administrador o destino Oracle exato da definição de tenancy e o grupo efetivo do usuário, além do compartimento raiz e da home region. Veja o roteiro em [OCI-ONBOARDING.md](OCI-ONBOARDING.md#testar-acesso-aos-csvs-antes-de-replicar).
+
 ## SDK OCI e Python 3.14 da aplicação
 
 O SDK consultado não declara suporte à versão 3.14. Por isso o coletor usa Python 3.13 em `.venv-oci`, separado da `.venv` da aplicação. Execute Setup-OCI depois de instalar Python 3.13 de 64 bits se ele estiver ausente. O script não substitui o Python da aplicação.

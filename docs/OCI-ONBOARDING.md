@@ -10,7 +10,7 @@ O primeiro teste real foi executado em conta de laboratório com escopo da tenan
 
 | Fonte | Estado e interpretação |
 | --- | --- |
-| CSV/CSV.GZ de relatório proprietário OCI | Importador manual da fase 1 mantido, perfil restrito oci-proprietary-v1, oito casas decimais. O acesso automático ao bucket de relatórios não foi confirmado no laboratório: a listagem retornou HTTP 404 BucketNotFound. Isso não distingue ausência de relatório de falta de acesso. |
+| CSV/CSV.GZ de relatório proprietário OCI | Acesso confirmado após política manual. O importador padrão v1 mantém oito casas; o opcional v2 aceita variantes conhecidas e até 18 casas. Arquivos completos tiveram suas linhas e somas literais conferidas em auditoria, mas moedas ausentes e correções bloquearam sua importação financeira. Veja CSV-VALIDATION. |
 | API Cost Analysis pelo SDK | Fonte conectada nesta entrega. Query COST, agregação DAILY, agrupamento por serviço, região e compartmentId. Perfil oci-usage-api-v1, precisão de até 18 casas, snapshots diários revisáveis. |
 
 Uma base local aceita somente uma fonte, conta e tipo. O importador impede misturar CSV com API, e uma mudança de conta exige outra pasta. O coletor consulta **custos da tenancy inteira**: `-Scope Tenancy` é explícito. Filtros no painel não restringem a permissão IAM nem autorizam coletar uma conta para a qual só se tem autorização parcial.
@@ -115,7 +115,33 @@ endorse group <GRUPO_AUTORIZADO> to read objects in tenancy usage-report
 
 Adapte grupo/domínio ao ambiente antes de qualquer aplicação manual. O acesso aos relatórios pode abranger a tenancy inteira. Políticas de Compute/Database, métricas, backups, Cloud Guard, Audit e redes serão verificadas por módulo nas fases próprias. Não há conexão SQL presumida para CDB/PDB.
 
+## Testar acesso aos CSVs antes de replicar
+
+Após o login, execute no PowerShell:
+
+```powershell
+.\scripts\OCI-TestReports.ps1 -Scope Tenancy
+```
+
+O teste usa o SDK, descobre a home region e executa ListObjects no namespace Oracle `bling`, bucket igual ao OCID da conta e prefixo `reports/cost-csv`. Havendo um objeto, executa GetObject com Range para os primeiros 64 KiB. O resultado `passed` confirma as duas operações; `empty` confirma apenas a listagem sem objetos, e `failed` registra a operação que falhou. O processo retorna erro se as duas operações não forem confirmadas.
+
+A amostra e o diagnóstico ficam em `.runtime/oci/cost-reports/<id>/`, fora do Git. O console omite nomes dos objetos e linhas de consumo. O cabeçalho pode ser reconhecido sem validar o arquivo inteiro: o teste não importa registros, reconcilia totais ou muda a fonte do painel. O diagnóstico do painel continua sendo o da coleta importada, com a data original; este teste gera um diagnóstico separado e atual.
+
+`-Store` seleciona a base cuja conta deve coincidir com o perfil antes de qualquer consulta. Se a base ainda não existir, confira a identidade e o escopo autorizados antes da execução. Para um cliente novo, use uma configuração/sessão e uma pasta próprias.
+
+Se houver `404 BucketNotFound`, o administrador deve conferir a política no compartimento raiz, o OCID público Oracle exatamente como documentado, e a participação da identidade atual no grupo contemplado. Uma regra para outra tenancy ou outro grupo não comprova acesso aos relatórios. As instruções Define e Endorse devem estar na mesma política. É possível usar `endorse group id <OCID_DO_GRUPO> to read objects in tenancy usage-report`, evitando ambiguidade de nomes/domínios. A aplicação manual da política altera IAM e cabe ao administrador; o script permanece somente leitura. Repita o teste após a propagação da alteração. Se continuar falhando, investigue a disponibilidade de relatórios para o tipo de tenancy com a Oracle; o 404 sozinho não confirma a causa.
+
+Para reproduzir a correção no cliente, primeiro teste as permissões existentes. Se for necessário acrescentar a política, o administrador deve:
+
+1. Confirmar o grupo autorizado e a participação da identidade usada pelo coletor. Selecionar a home region e abrir Identidade e Segurança → Políticas no compartimento raiz.
+2. Criar uma política de leitura, por exemplo `CloudScope-CostReports-ReadOnly`, usando o editor manual e as duas instruções do modelo acima, com o grupo próprio do cliente. Manter Define e Endorse na mesma política; o OCID da tenancy Oracle permanece o público documentado, e o OCID/nome do grupo pertence ao cliente.
+3. Salvar, aguardar a propagação e executar `OCI-TestReports.ps1 -Scope Tenancy` com o perfil/base corretos. Exigir `passed` para ListObjects e GetObject antes de registrar o acesso como confirmado. Se a sessão tiver expirado, repetir OCI-Login com login/MFA da identidade autorizada.
+
+No laboratório, a listagem inicialmente retornava 404. Uma política que atendia a um dos grupos da sessão tinha outro destino, e as regras com o destino Oracle correto não atendiam aos grupos atuais da identidade. Após o responsável criar a política adicional no compartimento raiz para um grupo de custos existente, a verificação confirmou as duas operações e reconheceu o cabeçalho proprietário. Esse resultado valida o acesso no laboratório; cada cliente precisa da própria verificação, e o teste não substitui a validação financeira do CSV.
+
 ## Arquivos locais, limites e reprodução
+
+Antes da liberação de CSV no cliente, execute `scripts/OCI-ValidateCsv.ps1 -Scope Tenancy`. O teste completo e o resultado bloqueado da auditoria real estão descritos em [CSV-VALIDATION](CSV-VALIDATION.md). `passed` no teste de acesso não é aprovação financeira do conteúdo. Não reutilize Parquet de auditoria como base de custos nem combine seus totais com os de Cost Analysis.
 
 `data/oci-lab/captures/` guarda respostas e diagnóstico; `data/oci-lab/store/` guarda Parquets, cópias brutas e manifesto. Todo esse conteúdo é ignorado pelo Git. Capturas/snapshots reais são recusados dentro de diretórios públicos do repositório. O publicador do Pages cria o exemplo fictício do zero e não lê essa base.
 

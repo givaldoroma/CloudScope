@@ -9,7 +9,7 @@ from pathlib import Path
 from duckdb import Error as DuckDBError
 
 from cloudscope.demo import generate
-from cloudscope.formats import DataError, inspect_file
+from cloudscope.formats import CSV_PROFILES, DataError, inspect_file
 
 
 def main() -> int:
@@ -19,29 +19,40 @@ def main() -> int:
     demo.add_argument("--output", type=Path, required=True)
     inspect = commands.add_parser("inspect", help="Identificar cabeçalhos antes de importar")
     inspect.add_argument("file", type=Path)
+    inspect.add_argument("--profile", choices=CSV_PROFILES, default=CSV_PROFILES[0])
     ingest = commands.add_parser("import", help="Validar e importar CSV/CSV.GZ para Parquet")
     ingest.add_argument("file", type=Path)
     ingest.add_argument("--store", type=Path, required=True)
     ingest.add_argument("--source-id", required=True)
     ingest.add_argument("--kind", choices=("synthetic", "observed", "partial"), required=True)
+    ingest.add_argument("--profile", choices=CSV_PROFILES, default=CSV_PROFILES[0])
     query = commands.add_parser("summary", help="Consultar totais por moeda com DuckDB")
     query.add_argument("--store", type=Path, required=True)
     api_capture = commands.add_parser("import-usage-api", help="Validar snapshot agregado da API OCI e publicar Parquet")
     api_capture.add_argument("capture", type=Path)
     api_capture.add_argument("--store", type=Path, required=True)
+    audit = commands.add_parser("audit-csv-capture", help="Conferir linhas e totais; arquivos rejeitados não publicam base financeira")
+    audit.add_argument("capture", type=Path)
+    audit.add_argument("--expected-account-hash")
     args = parser.parse_args()
     try:
         if args.command == "generate":
             result = generate(args.output)
         elif args.command == "inspect":
-            result = inspect_file(args.file)
+            result = inspect_file(args.file, args.profile)
         elif args.command == "import-usage-api":
             from cloudscope.usage_api import import_snapshot
             result = import_snapshot(args.capture, args.store)
+        elif args.command == "audit-csv-capture":
+            from cloudscope.csv_audit import audit_capture
+            report = audit_capture(args.capture, args.expected_account_hash)
+            result = {key: report[key] for key in ("status", "files", "files_passed", "files_blocked", "report", "complete_tenancy")}
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0 if result["status"] == "passed" else 2
         else:
             from cloudscope.ingest import import_file, summary
             if args.command == "import":
-                result = import_file(args.file, args.store, source_id=args.source_id, kind=args.kind)
+                result = import_file(args.file, args.store, source_id=args.source_id, kind=args.kind, profile=args.profile)
             else:
                 result = summary(args.store)
         print(json.dumps(result, indent=2, ensure_ascii=False))

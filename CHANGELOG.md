@@ -1,5 +1,18 @@
 # Registro de mudanças
 
+## Próxima entrega — Acesso e auditoria dos relatórios CSV
+
+- Auditoria de arquivos completos pelo novo OCI-ValidateCsv: limites de download/descompactação, tamanho/MD5/SHA-256, conferência de todas as linhas, somas Decimal/inteira/Parquet e testes de importação/repetição em bases isoladas.
+- Perfil CSV v2 opcional com dois aliases de cabeçalho comprovados e DECIMAL(38,18); v1 preservado. Mistura de perfis e arredondamento silencioso recusados.
+- Linhas rejeitadas preservadas em Parquet de auditoria separado do painel. Moeda ausente, inclusive em custo zero, e correções bloqueiam a publicação financeira do arquivo inteiro.
+- Referências de correção localizadas e ramificações/ciclos reportados sem presumir regra de substituição ou estorno. A auditoria real reconciliou somas literais, mas não aprovou a ingestão financeira dos arquivos.
+
+- Novo `OCI-TestReports.ps1 -Scope Tenancy` para verificar ListObjects e GetObject pelo SDK na home region, sem importar custos ou alterar IAM.
+- Download limitado a 64 KiB, inspeção limitada do cabeçalho e diagnóstico privado fora do Git; falha de acesso e listagem vazia não são tratadas como sucesso ou consumo zero.
+- Testes offline de acesso, erros, privacidade e limites, compatíveis com o ambiente isolado do coletor e Windows PowerShell 5.1.
+- Roteiro para o administrador revisar grupo, destino Oracle e política no compartimento raiz antes de repetir a verificação no cliente.
+- Acesso confirmado no laboratório após aplicação manual da política de leitura. Cabeçalho proprietário reconhecido, sem validação financeira ou importação de CSV real.
+
 ## 0.3.0 — Integração de custos OCI pelo SDK
 
 - Coletor SDK OCI isolado em Python 3.13; aplicação mantida no Python 3.14.

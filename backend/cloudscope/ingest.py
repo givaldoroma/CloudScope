@@ -13,7 +13,8 @@ from pathlib import Path
 
 import duckdb
 
-from .formats import DataError, REQUIRED, csv_reader, inspect_bytes, read_source
+from .formats import (CSV_PROFILES, DataError, REQUIRED, canonical_headers, csv_reader,
+                      inspect_bytes, profile_scale, read_source)
 
 KINDS = ("synthetic", "observed", "partial")
 PROFILE = "oci-proprietary-v1"
@@ -45,37 +46,41 @@ def parse_time(value: str) -> str:
         raise DataError("Data inválida: use ISO 8601 com fuso horário.") from exc
 
 
-def parse_amount(value: str) -> Decimal:
-    if not re.fullmatch(r"-?\d+(?:\.\d{1,8})?", value):
-        raise DataError("Custo inválido: use ponto decimal e no máximo 8 casas; vazio não é zero.")
+def parse_amount(value: str, scale: int = 8) -> Decimal:
+    if scale not in (8, 18):
+        raise DataError("Escala monetária não suportada.")
+    if not re.fullmatch(rf"-?\d+(?:\.\d{{1,{scale}}})?", value):
+        raise DataError(f"Custo inválido: use ponto decimal e no máximo {scale} casas; vazio não é zero.")
     try:
         amount = Decimal(value)
-        if abs(amount) >= Decimal("1e20"):
-            raise DataError("Custo excede DECIMAL(28,8).")
+        if amount.copy_abs() >= Decimal("1e20"):
+            raise DataError(f"Custo excede DECIMAL({20 + scale},{scale}).")
         return amount
     except InvalidOperation as exc:
         raise DataError("Custo inválido.") from exc
 
 
-def totals(rows: list[dict]) -> dict[str, str]:
+def totals(rows: list[dict], scale: int = 8) -> dict[str, str]:
     result = {}
     with localcontext() as ctx:
         ctx.prec = 50
         for row in rows:
             currency = row["currency"]
             result[currency] = result.get(currency, Decimal(0)) + row["amount"]
-    return {currency: f"{amount:.8f}" for currency, amount in sorted(result.items())}
+    return {currency: f"{amount:.{scale}f}" for currency, amount in sorted(result.items())}
 
 
 def validate(data: bytes, kind: str, source_id: str, digest: str,
-             imported_at: str, modified_at: str) -> list[dict]:
+             imported_at: str, modified_at: str, profile: str = PROFILE) -> list[dict]:
     if kind not in KINDS or not source_id.strip():
         raise DataError("Informe origem e tipo: synthetic, observed ou partial.")
-    inspection = inspect_bytes(data)
+    scale = profile_scale(profile)
+    inspection = inspect_bytes(data, profile)
     if not inspection["supported"]:
         raise DataError(f"Formato {inspection['detected_format']} não suportado ou colunas ausentes: "
                         + ", ".join(inspection["missing_columns"]))
     reader = csv_reader(data)
+    reader.fieldnames = canonical_headers(reader.fieldnames, profile)
     rows = []
     seen = set()
     try:
@@ -109,14 +114,14 @@ def validate(data: bytes, kind: str, source_id: str, digest: str,
                     raw["lineItem/referenceNo"], raw["lineItem/TenantId"], start, end,
                     raw["product/service"], raw["product/compartmentId"],
                     raw["product/compartmentName"] or None, raw["product/region"] or None,
-                    raw["product/resourceId"] or None, currency, parse_amount(raw["cost/myCost"]),
+                    raw["product/resourceId"] or None, currency, parse_amount(raw["cost/myCost"], scale),
                 )))
                 key = (row["tenant_id"], row["reference_no"])
                 if key in seen:
                     raise DataError("Referência repetida no próprio arquivo.")
                 seen.add(key)
                 # Extras entram na assinatura: não ignorar uma alteração silenciosa de metadados.
-                signature = {**row, "amount": f"{row['amount']:.8f}",
+                signature = {**row, "amount": f"{row['amount']:.{scale}f}",
                              "extra": {k: v for k, v in raw.items() if k not in REQUIRED
                                        and k != "x_cloudscope/dataKind"}}
                 row_hash = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()
@@ -140,7 +145,7 @@ def load_manifest(store: Path) -> dict | None:
     if not path.exists():
         return None
     manifest = json.loads(path.read_text(encoding="utf-8"))
-    if manifest.get("version") != 1 or manifest.get("profile") not in (PROFILE, "oci-usage-api-v1"):
+    if manifest.get("version") != 1 or manifest.get("profile") not in (*CSV_PROFILES, "oci-usage-api-v1"):
         raise DataError("Versão de manifesto incompatível.")
     return manifest
 
@@ -174,25 +179,33 @@ def writer_lock(store: Path):
         lock.unlink(missing_ok=True)
 
 
-def import_file(path: Path, store: Path, *, source_id: str, kind: str) -> dict:
+def import_file(path: Path, store: Path, *, source_id: str, kind: str, profile: str = PROFILE) -> dict:
+    scale = profile_scale(profile)
+    if kind != "synthetic":
+        root = Path(__file__).resolve().parents[2]
+        target = store.resolve()
+        if target.is_relative_to(root) and not target.is_relative_to(root / "data"):
+            raise DataError("Base real deve ficar em data/, fora dos arquivos públicos.")
     data = read_source(path)
     digest = hashlib.sha256(data).hexdigest()
     now = stamp()
     modified = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat()
-    rows = validate(data, kind, source_id, digest, now, modified)
+    rows = validate(data, kind, source_id, digest, now, modified, profile)
     with writer_lock(store):
         manifest = load_manifest(store)
-        if manifest is not None and manifest["profile"] != PROFILE:
+        if manifest is not None and manifest["profile"] != profile:
             raise DataError("Esta base usa outra fonte/formato. Importe CSV em uma pasta separada.")
         identity = {"source_id": source_id, "data_kind": kind, "tenant_id": rows[0]["tenant_id"]}
         if manifest is None:
-            manifest = {"version": 1, "profile": PROFILE, **identity, "imports": []}
+            manifest = {"version": 1, "profile": profile, **identity, "imports": []}
+            if profile != PROFILE:
+                manifest.update(precision_scale=scale, source_type="OCI_COST_REPORT", fact_grain="SOURCE_LINE")
         elif any(manifest[key] != value for key, value in identity.items()):
             raise DataError("Base vinculada a outra origem, tenancy ou tipo. Use outra pasta de dados.")
         for previous in manifest["imports"]:
             if previous["sha256"] == digest:
                 return {"status": "already_imported", "sha256": digest, "added_rows": 0,
-                        "source_totals": totals(rows)}
+                        "source_totals": totals(rows, scale)}
         with duckdb.connect(":memory:") as connection:
             existing = {}
             paths = active_paths(store, manifest)
@@ -214,16 +227,17 @@ def import_file(path: Path, store: Path, *, source_id: str, kind: str) -> dict:
             pending_manifest = store / f".manifest-{uuid.uuid4().hex}.tmp"
             try:
                 if new_rows:
-                    connection.execute(f"CREATE TABLE pending ({SCHEMA})")
+                    schema = SCHEMA if scale == 8 else SCHEMA.replace("DECIMAL(28,8)", "DECIMAL(38,18)")
+                    connection.execute(f"CREATE TABLE pending ({schema})")
                     placeholders = ",".join("?" for _ in COLUMNS)
                     connection.executemany(f"INSERT INTO pending VALUES ({placeholders})",
                                            [[row[col] for col in COLUMNS] for row in new_rows])
                     connection.sql("SELECT * FROM pending").write_parquet(str(temporary), compression="zstd")
                     readback = connection.read_parquet(str(temporary))
                     count = readback.count("*").fetchall()[0][0]
-                    actual = {currency: f"{amount:.8f}" for currency, amount in
+                    actual = {currency: f"{amount:.{scale}f}" for currency, amount in
                               readback.aggregate("currency, sum(amount) AS total", "currency").fetchall()}
-                    if count != len(new_rows) or actual != totals(new_rows):
+                    if count != len(new_rows) or actual != totals(new_rows, scale):
                         raise DataError("Reconciliação CSV/Parquet falhou. Manifesto anterior preservado.")
                     parquet_relative = f"parquet/{digest}.parquet"
                     final = store / parquet_relative
@@ -236,8 +250,8 @@ def import_file(path: Path, store: Path, *, source_id: str, kind: str) -> dict:
                          "source_file_modified_at": modified, "raw": f"raw/{digest}.csv",
                          "parquet": parquet_relative, "source_rows": len(rows),
                          "added_rows": len(new_rows), "duplicate_rows": len(duplicates),
-                         "source_totals": totals(rows), "added_totals": totals(new_rows),
-                         "duplicate_totals": totals(duplicates)}
+                         "source_totals": totals(rows, scale), "added_totals": totals(new_rows, scale),
+                         "duplicate_totals": totals(duplicates, scale)}
                 manifest["imports"].append(entry)
                 manifest["updated_at"] = now
                 pending_manifest.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -256,7 +270,7 @@ def summary(store: Path) -> dict:
     with duckdb.connect(":memory:") as connection:
         costs = connection.read_parquet(paths)
         count = costs.count("*").fetchall()[0][0]
-        scale = 18 if manifest["profile"] == "oci-usage-api-v1" else 8
+        scale = 18 if manifest["profile"] in ("oci-usage-api-v1", "oci-proprietary-v2") else 8
         amounts = {currency: f"{amount:.{scale}f}" for currency, amount in
                    costs.aggregate("currency, sum(amount) AS total", "currency").fetchall()}
         # Converter no motor evita depender da base IANA do Windows no Python.
