@@ -1,5 +1,13 @@
 # Arquitetura e decisões
 
+## Inventário regional — fase 4A
+
+O coletor separado usa SearchResources para localizar instâncias, volumes de bloco e boot nas regiões selecionadas e GetInstance/GetVolume/GetBootVolume para confirmar metadados permitidos. Não serializa respostas completas, tags ou dados de inicialização. O índice é eventualmente consistente e limitado pela identidade; o produto não presume completude. Detalhe não confirmado mantém o item do índice com origem explícita e capacidade ausente.
+
+Capturas JSON com hash são publicadas em `data/<conta>/inventory/captures/`. A aplicação confere escopo, colunas, contagens, provas de chamadas e SHA-256, compara todos os campos relidos do Parquet e troca atomicamente um manifesto próprio de inventário. Snapshots anteriores permanecem imutáveis, mas não são somados. Timestamps de recurso são preservados como texto com fuso validado; capacidades são metadados, sem cálculos monetários.
+
+O inventário fica separado da base financeira, com vínculo de conta conferido antes da coleta e da exibição conjunta. Falha de Search preserva o snapshot ativo e registra a última tentativa; falhas de Get ficam no próprio recurso. A rota `/api/inventory` é somente leitura local e a tela usa filtros/paginação independentes dos custos. O fixture público tem oito recursos gerados de constantes internas, sem leitura de inventário real. Veja PHASE4.md.
+
 ## Implementado na fase 1
 
 Windows/PowerShell nativos, Python 3.14 e uma biblioteca: DuckDB 2.0.1. CSV, gzip, validação, decimais, hashes, JSON e testes usam a biblioteca padrão Python. Não há Pandas, PyArrow, Docker, WSL, Redis ou Kubernetes.

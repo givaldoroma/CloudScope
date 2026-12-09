@@ -7,8 +7,8 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 | 0 | Diagnosticar ambiente, proteger arquivos locais, documentar e conectar GitHub | Scripts locais aprovados, autor confirmado, commit e push conferidos | Concluída: base publicada; resultados das verificações disponíveis no Actions |
 | 1 | Gerar exemplo reproduzível e importar CSV/CSV.GZ para Parquet | Totais reconciliados, repetição sem duplicação, erros de validação testados | Implementado e testado localmente; resultados hospedados no Actions |
 | 2 | Consultar via DuckDB/FastAPI e exibir painel React | Total, evolução, serviços, filtros e tabela validados; preparar/iniciar/verificar/encerrar seguindo README | Implementado e testado; publicação estática automatizada |
-| 3 | Coletar dados OCI com SDK Python e diagnóstico CLI | Consultas somente leitura com regiões, compartimentos e falhas de acesso identificados | Implementado e testado em laboratório: Cost Analysis via SDK; CSV automático indisponível no teste, falha registrada |
-| 4 | Inventariar recursos e CDB/PDB | Origem dos metadados identificada; acesso SQL separado e nunca presumido | Planejado |
+| 3 | Coletar dados OCI com SDK Python e diagnóstico CLI | Consultas somente leitura com regiões, compartimentos e falhas de acesso identificados | Cost Analysis validado; acesso CSV corrigido e auditoria executada, com importação financeira bloqueada por moeda ausente/correções |
+| 4 | Inventariar recursos e CDB/PDB | Origem dos metadados identificada; acesso SQL separado e nunca presumido | Bloco 4A: Compute e volumes, coletor/API/painel e exemplo fictício; bancos/CDB/PDB na próxima entrega |
 | 5 | Créditos, contratos e projeções | Origens, fórmulas, moedas e premissas verificáveis | Planejado |
 | 6 | Entregas independentes de backups, segurança, auditoria e redes | Critérios definidos antes de cada módulo | Planejado |
 | 7 | Consolidar portfólio e versões | Demo pública, capturas fictícias e instruções reproduzíveis | Planejado |
@@ -55,6 +55,15 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 - Limites: dados parciais, consulta da tenancy inteira explicitamente autorizada, sem inventário de recursos por região. O acesso a relatórios CSV é separado e sua falha não foi tratada como consumo zero.
 - Documentação: OCI-ONBOARDING, arquitetura, dados, diagnóstico, reprodução, problemas conhecidos e mudanças atualizados.
 - Próximo passo: fase 4, inventário de recursos e CDB/PDB em entrega própria, sem presumir acesso SQL.
+
+## Fase 4A: Compute e volumes
+
+- Entrega: descoberta regional por Search e detalhes por GetInstance/GetVolume/GetBootVolume, snapshots Parquet separados dos custos, tela Inventário e fixture público independente.
+- Primeiro teste: home region do laboratório, sem alteração de IAM; demais regiões precisam de seleção explícita. Cobertura permanece parcial por índice, permissões, tipos e regiões.
+- Comando: `scripts/OCI-Inventory.ps1 -Scope Tenancy`; consulte PHASE4.md para parâmetros, abertura do painel e conferência de acessos.
+- Falha de Search preserva o snapshot anterior e registra a tentativa; falha de Get mantém o item como não confirmado, sem presumir capacidade ou ausência de recursos.
+- Próximo bloco: metadados de bancos e CDB/PDB pelas APIs apropriadas; acesso SQL separado e nunca presumido.
+- Pendência independente: CSVs reais da auditoria continuam bloqueados para uso financeiro, conforme CSV-VALIDATION.md.
 
 ## Limite da primeira versão funcional
 

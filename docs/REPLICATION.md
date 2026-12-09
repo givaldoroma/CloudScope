@@ -1,5 +1,9 @@
 # Reproduzir o CloudScope pelo Git
 
+## Inventário opcional — 0.4.0
+
+Siga [PHASE4](PHASE4.md) depois de validar o exemplo fictício. O comando OCI-Inventory consulta os tipos e regiões selecionados, publica snapshots separados dos custos e mantém diagnóstico das falhas. A primeira coleta usa a home region; não presume inventário completo da conta. Login, perfil e pasta devem pertencer ao cliente, sem copiar a sessão do laboratório. Para testar sem OCI, Demo.ps1 gera também oito recursos fictícios, visíveis no menu Inventário. A auditoria CSV bloqueada permanece uma pendência financeira independente.
+
 ## Extensão opcional para custos reais — 0.3.0
 
 Valide primeiro o exemplo fictício abaixo. Depois, para a conexão real, siga OCI-ONBOARDING: Python 3.13 de 64 bits para o coletor separado, Setup-OCI, login/MFA da identidade autorizada e OCI-Sync com escopo explícito da tenancy inteira. A aplicação continua em Python 3.14. As versões 0.2.0/0.2.1 preservam o dashboard anterior; 0.3.0 acrescenta a fonte Cost Analysis pelo SDK.

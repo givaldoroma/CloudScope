@@ -34,6 +34,12 @@ def main() -> int:
     audit = commands.add_parser("audit-csv-capture", help="Conferir linhas e totais; arquivos rejeitados não publicam base financeira")
     audit.add_argument("capture", type=Path)
     audit.add_argument("--expected-account-hash")
+    inventory = commands.add_parser("import-inventory", help="Validar snapshot de inventário e publicar Parquet separado dos custos")
+    inventory.add_argument("capture", type=Path)
+    inventory.add_argument("--store", type=Path, required=True)
+    inventory.add_argument("--expected-account-hash")
+    inventory_demo = commands.add_parser("inventory-demo", help="Gerar inventário inteiramente fictício")
+    inventory_demo.add_argument("--store", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.command == "generate":
@@ -49,6 +55,14 @@ def main() -> int:
             result = {key: report[key] for key in ("status", "files", "files_passed", "files_blocked", "report", "complete_tenancy")}
             print(json.dumps(result, indent=2, ensure_ascii=False))
             return 0 if result["status"] == "passed" else 2
+        elif args.command == "import-inventory":
+            from cloudscope.inventory import import_inventory
+            result = import_inventory(args.capture, args.store, args.expected_account_hash)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0 if result["published"] else 2
+        elif args.command == "inventory-demo":
+            from cloudscope.inventory_demo import generate_inventory_demo
+            result = generate_inventory_demo(args.store)
         else:
             from cloudscope.ingest import import_file, summary
             if args.command == "import":

@@ -3,6 +3,7 @@ import { emptyFilters, mean, money, recordsCsv } from './analytics';
 import { exportRecords, loadDashboard, staticMode } from './data';
 import { Icon, type IconName } from './icons';
 import type { CostRecord, Dashboard, Filters } from './types';
+import InventoryPanel from './InventoryPanel';
 
 const palette = ['#188b76', '#7486df', '#bc99da', '#d2ad5c', '#5fadc2'];
 const dateLabel = (value: string, options: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short' }) =>
@@ -72,6 +73,10 @@ export default function App() {
   const modalRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
+    document.title = section === 'inventory' ? 'CloudScope · Inventário' : 'CloudScope · Visão geral de custos';
+  }, [section]);
+
+  useEffect(() => {
     const controller = new AbortController();
     setLoading(true); setError(''); setNotice('');
     const timer = window.setTimeout(() => {
@@ -99,7 +104,12 @@ export default function App() {
     setFilters(previous => ({ ...previous, [key]: value, page: key === 'page' ? Number(value) : 1 }));
   };
   const closeModal = () => { setDetail(null); setAbout(false); };
-  const navigate = (target: string) => { setSection(target); document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const navigate = (target: string) => { setSection(target); window.requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
+  const openAbout = () => {
+    if (section !== 'inventory') { setAbout(true); return; }
+    const coverage = document.querySelector<HTMLDetailsElement>('.inventory-coverage');
+    if (coverage) { coverage.open = true; coverage.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  };
   const metadata = data?.metadata;
   const aggregated = metadata?.source_type === 'OCI_USAGE_API';
   const currency = metadata?.selected_currency ?? filters.currency ?? 'USD';
@@ -124,27 +134,28 @@ export default function App() {
   }
 
   return <div className="app-shell">
-    <a className="skip-link" href="#overview">Ir para o conteúdo</a>
+    <a className="skip-link" href={section === 'inventory' ? '#inventory' : '#overview'}>Ir para o conteúdo</a>
     <aside className="sidebar" aria-label="Navegação principal">
-      <a className="brand" href="#overview" aria-label="CloudScope início"><span className="brand-mark"><Icon name="scope" size={24} /></span><span>Cloud<span className="brand-light">Scope</span><small>CLOUD INTELLIGENCE</small></span></a>
+      <a className="brand" href="#overview" aria-label="CloudScope início" onClick={event => { event.preventDefault(); navigate('overview'); }}><span className="brand-mark"><Icon name="scope" size={24} /></span><span>Cloud<span className="brand-light">Scope</span><small>CLOUD INTELLIGENCE</small></span></a>
       <div className="workspace"><span className="workspace-icon"><Icon name="cloud" /></span><span>{metadata?.kind === 'synthetic' || staticMode ? 'Ambiente demonstração' : 'Ambiente local'}<small>Oracle Cloud Infrastructure</small></span><span className="online-dot" /></div>
       <p className="nav-label">EXPLORAR</p>
       <nav>
         <button className={`nav-item ${section === 'overview' ? 'active' : ''}`} onClick={() => navigate('overview')}><Icon name="grid" />Visão geral<span className="nav-indicator" /></button>
         <button className={`nav-item ${section === 'records' ? 'active' : ''}`} onClick={() => navigate('records')}><Icon name="rows" />Registros de custos</button>
-        <button className="nav-item" onClick={() => setAbout(true)}><Icon name="info" />Sobre os dados</button>
+        <button className={`nav-item ${section === 'inventory' ? 'active' : ''}`} onClick={() => navigate('inventory')}><Icon name="cloud" />Inventário</button>
+        <button className="nav-item" onClick={openAbout}><Icon name="info" />Sobre os dados</button>
       </nav>
       <p className="nav-label future-label">NO HORIZONTE <span>Próximas fases</span></p>
       <div className="future-nav" aria-label="Módulos planejados">
-        {([['database', 'Inventário e bancos'], ['wallet', 'Créditos e projeções'], ['shield', 'Segurança e auditoria'], ['network', 'Redes e topologia']] as [IconName, string][]).map(([icon, label]) => <div key={label}><Icon name={icon} /><span>{label}</span></div>)}
+        {([['database', 'Bancos e CDB/PDB'], ['wallet', 'Créditos e projeções'], ['shield', 'Segurança e auditoria'], ['network', 'Redes e topologia']] as [IconName, string][]).map(([icon, label]) => <div key={label}><Icon name={icon} /><span>{label}</span></div>)}
       </div>
-      <div className="sidebar-bottom"><div className="insight-card"><span className="insight-symbol"><Icon name="scope" size={25} /></span><strong>Clareza para decidir.</strong><p>Explore seus custos, um recorte de cada vez.</p><button onClick={() => setAbout(true)}>Conheça a origem dos dados <Icon name="arrow" size={15} /></button></div><div className="sidebar-foot"><span className="avatar">CS</span><span>CloudScope<small>Portfólio · v0.3.0</small></span></div></div>
+      <div className="sidebar-bottom"><div className="insight-card"><span className="insight-symbol"><Icon name="scope" size={25} /></span><strong>Clareza para decidir.</strong><p>Explore seus custos, um recorte de cada vez.</p><button onClick={openAbout}>Conheça a origem dos dados <Icon name="arrow" size={15} /></button></div><div className="sidebar-foot"><span className="avatar">CS</span><span>CloudScope<small>Portfólio · v0.4.0</small></span></div></div>
     </aside>
 
     <div className="main-shell">
-      <header className="topbar"><div className="breadcrumbs"><Icon name="cloud" size={17} /><span>CloudScope</span><span className="slash">/</span><strong>Custos</strong></div><div className="topbar-right"><span className={`source-badge ${metadata?.kind === 'synthetic' || staticMode ? 'demo' : ''}`}><span className="tiny-dot" />{metadata ? kindLabel : staticMode ? 'Dados fictícios' : 'Aplicação local'}</span><span className="topbar-separator" /><span className="topbar-label">{staticMode ? 'DEMONSTRAÇÃO PÚBLICA' : 'WORKSPACE LOCAL'}</span></div></header>
+      <header className="topbar"><div className="breadcrumbs"><Icon name="cloud" size={17} /><span>CloudScope</span><span className="slash">/</span><strong>{section === 'inventory' ? 'Inventário' : 'Custos'}</strong></div><div className="topbar-right"><span className={`source-badge ${metadata?.kind === 'synthetic' || staticMode ? 'demo' : ''}`}><span className="tiny-dot" />{section === 'inventory' ? staticMode ? 'Dados fictícios' : 'Inventário local' : metadata ? kindLabel : staticMode ? 'Dados fictícios' : 'Aplicação local'}</span><span className="topbar-separator" /><span className="topbar-label">{staticMode ? 'DEMONSTRAÇÃO PÚBLICA' : 'WORKSPACE LOCAL'}</span></div></header>
       <main>
-        <section id="overview" className="page-heading"><div><div className="eyebrow"><span /> VISIBILIDADE FINANCEIRA</div><h1>Visão geral de custos</h1><p>Um olhar claro sobre o consumo da sua nuvem.</p></div><div className="heading-actions"><button className="button secondary" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Atualizar dados"><Icon name="refresh" size={16} /><span>Atualizar</span></button><button className="button primary" onClick={download} disabled={loading || exporting || !stats?.rows || Boolean(error)}><Icon name="download" size={17} />{exporting ? 'Exportando…' : 'Exportar CSV'}</button></div></section>
+        {section === 'inventory' ? <InventoryPanel /> : <><section id="overview" className="page-heading"><div><div className="eyebrow"><span /> VISIBILIDADE FINANCEIRA</div><h1>Visão geral de custos</h1><p>Um olhar claro sobre o consumo da sua nuvem.</p></div><div className="heading-actions"><button className="button secondary" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Atualizar dados"><Icon name="refresh" size={16} /><span>Atualizar</span></button><button className="button primary" onClick={download} disabled={loading || exporting || !stats?.rows || Boolean(error)}><Icon name="download" size={17} />{exporting ? 'Exportando…' : 'Exportar CSV'}</button></div></section>
 
         <div className="context-line"><span><span className="online-dot" />{staticMode ? 'Demonstração estática · sem conexão com a OCI' : !metadata ? 'Aguardando leitura da base local' : metadata.kind === 'synthetic' ? 'Demonstração local · sem credenciais OCI' : 'Base local importada · consulta somente leitura'}</span><button onClick={() => setAbout(true)}>Origem e cobertura <Icon name="info" size={14} /></button></div>
 
@@ -189,7 +200,7 @@ export default function App() {
           </section>
         </div>}
 
-        <footer className="page-footer"><span><Icon name="shield" size={14} />{metadata?.kind === 'synthetic' || staticMode ? 'Exemplo inteiramente fictício. Nenhum dado de cliente.' : 'Dados locais. Nenhum envio à OCI ou ao GitHub.'}</span><button onClick={() => setAbout(true)}>Cobertura limitada aos arquivos importados<Icon name="arrow" size={13} /></button></footer>
+        </>}<footer className="page-footer"><span><Icon name="shield" size={14} />{metadata?.kind === 'synthetic' || staticMode ? 'Exemplo inteiramente fictício. Nenhum dado de cliente.' : 'Dados locais. Nenhum envio à OCI ou ao GitHub.'}</span><button onClick={openAbout}>{section === 'inventory' ? 'Cobertura limitada às regiões consultadas' : 'Cobertura limitada aos arquivos importados'}<Icon name="arrow" size={13} /></button></footer>
         {activeFilters && <span className="sr-only">Filtros adicionais ativos.</span>}
       </main>
     </div>

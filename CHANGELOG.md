@@ -1,6 +1,15 @@
 # Registro de mudanças
 
-## Próxima entrega — Acesso e auditoria dos relatórios CSV
+## 0.4.0 — Inventário inicial de Compute e volumes
+
+- Descoberta regional por OCI Resource Search e detalhes por GetInstance, GetVolume e GetBootVolume, somente leitura, com metadados permitidos e cobertura parcial explícita.
+- Snapshots de inventário isolados dos custos, reconciliação integral com Parquet, conta vinculada, histórico imutável e repetição sem duplicação.
+- Falha de busca preserva a visão anterior e registra a tentativa; falha de detalhe mantém o item do índice como não confirmado, sem capacidade presumida.
+- API local de inventário e tela React com filtros, busca, paginação, detalhes, data/escopo e acessos executados.
+- Oito recursos fictícios no exemplo local/público, gerados independentemente das capturas reais. Bancos e CDB/PDB permanecem para o próximo bloco.
+- Teste real inicial na home region do laboratório, com evidências privadas; novas verificações offline de coleta, publicação, filtros e privacidade.
+
+### Acesso e auditoria dos relatórios CSV incorporados nesta entrega
 
 - Auditoria de arquivos completos pelo novo OCI-ValidateCsv: limites de download/descompactação, tamanho/MD5/SHA-256, conferência de todas as linhas, somas Decimal/inteira/Parquet e testes de importação/repetição em bases isoladas.
 - Perfil CSV v2 opcional com dois aliases de cabeçalho comprovados e DECIMAL(38,18); v1 preservado. Mistura de perfis e arredondamento silencioso recusados.

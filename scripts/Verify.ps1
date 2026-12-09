@@ -28,7 +28,11 @@ try {
         'collector/cost_reports.py', 'collector/tests/test_cost_reports.py',
         'collector/csv_download.py', 'collector/tests/test_csv_download.py',
         'backend/cloudscope/csv_audit.py', 'backend/tests/test_csv_v2.py', 'scripts/OCI-ValidateCsv.ps1',
-        'docs/CSV-VALIDATION.md'
+        'docs/CSV-VALIDATION.md', 'docs/PHASE4.md', 'collector/inventory_reader.py',
+        'collector/tests/test_inventory_reader.py', 'backend/cloudscope/inventory.py',
+        'backend/cloudscope/inventory_demo.py', 'backend/tests/test_inventory.py',
+        'frontend/src/inventory.ts', 'frontend/src/InventoryPanel.tsx',
+        'frontend/tests/inventory.test.ts', 'scripts/OCI-Inventory.ps1'
     )
     foreach ($path in $required) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Arquivo ausente: $path" }
@@ -47,7 +51,7 @@ try {
     $privatePaths = @('.oci/config', '.aws/credentials', '.env', '.env.local',
         'private.pem', 'private.key', 'data/raw/source.csv.gz', 'export.csv',
         'costs.parquet', 'local.duckdb', 'local.duckdb.wal', 'logs/app.log', '.venv/pyvenv.cfg',
-        'private-store/manifest.json', 'private-store/.write.lock', 'frontend/public/demo.json',
+        'private-store/manifest.json', 'private-store/.write.lock', 'frontend/public/demo.json', 'frontend/public/inventory-demo.json',
         'frontend/dist/index.html', 'frontend/dist-demo/index.html', '.runtime/server.json',
         'security_token', 'private/session.token', '.venv-oci/pyvenv.cfg')
     foreach ($path in $privatePaths) {

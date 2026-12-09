@@ -1,5 +1,6 @@
 import { filterStatic } from './analytics';
 import type { CostRecord, Dashboard, Filters } from './types';
+import { filterInventory, type Inventory, type InventoryFilters } from './inventory';
 
 export const staticMode = import.meta.env.MODE === 'demo';
 let publicData: Promise<Dashboard> | undefined;
@@ -30,4 +31,23 @@ export async function exportRecords(filters: Filters, version: string): Promise<
     if (page >= response.pagination.pages) break;
   }
   return rows;
+}
+
+let inventoryDemo: Promise<Inventory> | undefined;
+export async function loadInventory(filters: InventoryFilters, signal?: AbortSignal): Promise<Inventory> {
+  if (staticMode) {
+    inventoryDemo ??= fetch(new URL('inventory-demo.json', document.baseURI)).then(async response => {
+      if (!response.ok) throw new Error('Inventário fictício indisponível.');
+      return response.json() as Promise<Inventory>;
+    }).catch(error => { inventoryDemo = undefined; throw error; });
+    return filterInventory(await inventoryDemo, filters);
+  }
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) if (value !== '') params.set(key, String(value));
+  const response = await fetch(`/api/inventory?${params}`, { signal, cache: 'no-store' });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(typeof error.detail === 'string' ? error.detail : 'Não foi possível consultar o inventário local.');
+  }
+  return response.json();
 }

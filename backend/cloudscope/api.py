@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .analytics import dashboard
 from .formats import DataError
+from .inventory import account_for_cost_store, inventory_dashboard
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -57,6 +58,24 @@ def create_app(store: Path | None = None, frontend: Path | None = None, instance
         except (OSError, ValueError, duckdb.Error) as exc:
             # Não vazar caminho privado ou conteúdo do relatório em uma resposta HTTP.
             raise HTTPException(status_code=503, detail="Base local indisponível. Confira a importação e os arquivos da base.") from exc
+
+    @app.get("/api/inventory")
+    def get_inventory(
+        resource_type: Annotated[str | None, Query(pattern=r"^(Instance|Volume|BootVolume)$")] = None,
+        region: Annotated[str | None, Query(max_length=64)] = None,
+        compartment: Annotated[str | None, Query(max_length=512)] = None,
+        state: Annotated[str | None, Query(max_length=80)] = None,
+        q: Annotated[str, Query(max_length=200)] = "",
+        page: Annotated[int, Query(ge=1)] = 1,
+        page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+    ):
+        try:
+            return inventory_dashboard(data_store.parent / "inventory", expected_account_hash=account_for_cost_store(data_store),
+                resource_type=resource_type, region=region, compartment=compartment, state=state, q=q, page=page, page_size=page_size)
+        except DataError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except (OSError, ValueError, KeyError, TypeError, duckdb.Error) as exc:
+            raise HTTPException(status_code=503, detail="Inventário local indisponível. Confira a coleta e os arquivos da base.") from exc
 
     static = frontend if frontend is not None else ROOT / "frontend/dist"
     if static.is_dir():
