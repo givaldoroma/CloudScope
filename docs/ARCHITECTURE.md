@@ -1,5 +1,11 @@
 # Arquitetura e decisões
 
+## Consolidação regional — fase 4C
+
+Folhas regionais usam os contratos e importadores existentes, com limites por captura preservados. Um catálogo por módulo une apenas Parquets de folhas compatíveis e reconciliadas; o manifesto consolidado é trocado atomicamente. Snapshots legados são divididos ou copiados sem apagar os arquivos antigos. Datas dos registros vêm da folha regional, enquanto a publicação do conjunto tem horário próprio.
+
+O executor fica no ambiente do coletor e chama o CLI da aplicação por argumentos estruturados, sem shell, para validar/publicar. O plano, os checkpoints e a evidência de cobertura ficam na pasta privada da conta. Uma falha regional não apaga outras folhas, e falha de autenticação interrompe as próximas consultas. Os endpoints e filtros distinguem ausência de snapshot de consulta concluída vazia. O exemplo regional é gerado de constantes internas, sem OCI.
+
 ## Bancos e vínculos — fase 4B
 
 Um coletor próprio consulta Database, PluggableDatabase, AutonomousDatabase e AutonomousContainerDatabase. Search é cruzado com ListPluggableDatabases e os identificadores são deduplicados. GetDatabase fornece is_cdb; ausência não vira false. Versão do Database Home e patch permanecem campos separados. O modo de abertura retornado pela API não é confundido com lifecycle_state nem com verificação SQL interna.

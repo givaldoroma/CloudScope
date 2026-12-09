@@ -13,6 +13,7 @@ import duckdb
 
 from .formats import DataError
 from .ingest import parse_time, stamp, writer_lock
+from .regional import REGIONAL_PROFILES, decorate_view
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = "oci-inventory-v1"
@@ -149,6 +150,8 @@ def import_inventory(capture, store, expected_account_hash=None):
         for previous in (manifest, previous_attempt):
             if previous and (previous.get("account_hash") != account or previous.get("kind") != meta["data_kind"]):
                 raise DataError("Base de inventário vinculada a outra conta ou tipo.")
+        if manifest and manifest.get("regional_mode"):
+            raise DataError("Base regional consolidada: use OCI-RegionalSync.ps1 para atualizar sem perder regiões.")
         if manifest and manifest.get("profile") != PROFILE:
             raise DataError("Base selecionada não é de inventário.")
         if manifest and parse_time(meta["collected_at"]) < parse_time(manifest["current"]["collected_at"]):
@@ -216,10 +219,10 @@ def inventory_dashboard(store, *, expected_account_hash=None, resource_type=None
             raise DataError("Inventário e custos pertencem a contas diferentes.")
     public_attempt = {key: attempt[key] for key in ("status", "checked_at", "regions", "operations")} if attempt else None
     if not manifest:
-        return {"status": "failed" if attempt and attempt["status"] != "passed" else "no_data", "metadata": None,
+        return decorate_view({"status": "failed" if attempt and attempt["status"] != "passed" else "no_data", "metadata": None,
                 "last_attempt": public_attempt, "summary": None, "options": None, "records": [],
-                "pagination": {"page": 1, "page_size": page_size, "total": None, "pages": 0}}
-    if manifest.get("version") != 1 or manifest.get("profile") != PROFILE:
+                "pagination": {"page": 1, "page_size": page_size, "total": None, "pages": 0}}, attempt=attempt, selected_region=region)
+    if manifest.get("version") != 1 or manifest.get("profile") not in (PROFILE,REGIONAL_PROFILES[PROFILE]):
         raise DataError("Manifesto de inventário inválido.")
     current = manifest["current"]
     path = (store / current["parquet"]).resolve()
@@ -247,12 +250,12 @@ def inventory_dashboard(store, *, expected_account_hash=None, resource_type=None
                                     [*args, page_size, (selected_page - 1) * page_size])
         names = [column[0] for column in cursor.description]
         records = [dict(zip(names, row)) for row in cursor.fetchall()]
-    return {"status": "available" if count else "no_matches" if any((resource_type, region, compartment, state, q.strip())) else "empty_index",
-            "metadata": {"profile": PROFILE, "kind": manifest["kind"], "collected_at": current["collected_at"],
+    return decorate_view({"status": "available" if count else "no_matches" if any((resource_type, region, compartment, state, q.strip())) else "empty_index",
+            "metadata": {"profile": manifest['profile'], "kind": manifest["kind"], "collected_at": current["collected_at"],
                          "version": hashlib.sha256(json.dumps(current, sort_keys=True).encode()).hexdigest(),
                          "regions": current["regions"], "resource_types": list(TYPES), "complete_tenancy": False,
                          "source": "OCI Resource Search + APIs Compute/Block Volume", "operations": current["operations"],
                          "detail_failures": current["detail_failures"], "coverage": "accessible_indexed_resources_in_selected_regions"},
             "last_attempt": public_attempt, "options": options,
             "summary": {"observed": count, "verified": verified, "instances": instances, "volumes": volumes},
-            "records": records, "pagination": {"page": selected_page, "page_size": page_size, "total": count, "pages": pages}}
+            "records": records, "pagination": {"page": selected_page, "page_size": page_size, "total": count, "pages": pages}}, current, attempt, region)

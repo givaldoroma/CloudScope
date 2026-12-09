@@ -31,11 +31,12 @@ def base_record(item, region, names, kind=None, parent=None):
             "discovery": "pdb_list" if parent else "search"}
 
 
-def collect_databases(reader, output, regions=None):
+def collect_databases(reader, output, regions=None, discover=True):
     target = output.resolve()
     if target.is_relative_to(ROOT) and not target.is_relative_to(ROOT / "data"):
         raise ValueError("Bancos reais devem ficar em data/, fora dos arquivos públicos.")
-    reader.discover()
+    if discover:
+        reader.discover()
     available = {item["region"] for item in reader.regions if item["status"] == "READY"}
     selected = [reader.home_region] if not regions or regions == ["home"] else sorted(available) if regions == ["all"] else sorted(set(regions))
     if not selected or any(region not in available for region in selected):
@@ -67,6 +68,8 @@ def collect_databases(reader, output, regions=None):
                 raise ValueError("Tipos ou identificadores inesperados na busca de bancos.")
             operations.append({"operation": "SearchResources", "region": region, "status": "passed", "returned": len(indexed)})
         except Exception as exc:
+            if getattr(exc, "status", None) == 401:
+                raise
             complete = False
             operations.append({"operation": "SearchResources", "region": region, **safe_error(exc)})
             continue
@@ -101,6 +104,8 @@ def collect_databases(reader, output, regions=None):
                             home_cache[home_id] = ("passed" if home.db_version else "not_reported", home.db_version)
                             operations.append({"operation": "GetDbHome", "region": region, "resource_id": home_id, "status": "passed"})
                         except Exception as exc:
+                            if getattr(exc, "status", None) == 401:
+                                raise
                             home_cache[home_id] = ("failed", None)
                             operations.append({"operation": "GetDbHome", "region": region, "resource_id": home_id, **safe_error(exc)})
                     status, version = home_cache.get(home_id, ("not_reported", None))
@@ -115,6 +120,8 @@ def collect_databases(reader, output, regions=None):
                         row.update(is_cdb=True, vm_cluster_id=getattr(value, "cloud_autonomous_vm_cluster_id", None) or getattr(value, "autonomous_vm_cluster_id", None))
                 operations.append({"operation": OPERATIONS[kind], "region": region, "resource_id": identifier, "status": "passed"})
             except Exception as exc:
+                if getattr(exc, "status", None) == 401:
+                    raise
                 # Mantém somente o que foi descoberto no índice ou na listagem.
                 row.clear()
                 row.update(original)
@@ -163,6 +170,8 @@ def collect_databases(reader, output, regions=None):
                 child_lists.append({"parent_id": row["resource_id"], "region": region, "status": "passed", "ids": [child.id for child in children]})
                 operations.append({"operation": "ListPluggableDatabases", "region": region, "resource_id": row["resource_id"], "status": "passed", "returned": len(children)})
             except Exception as exc:
+                if getattr(exc, "status", None) == 401:
+                    raise
                 complete = False
                 child_lists.append({"parent_id": row["resource_id"], "region": region, "status": "failed", "ids": []})
                 operations.append({"operation": "ListPluggableDatabases", "region": region, "resource_id": row["resource_id"], **safe_error(exc)})

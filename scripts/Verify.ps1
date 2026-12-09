@@ -35,7 +35,10 @@ try {
         'frontend/tests/inventory.test.ts', 'scripts/OCI-Inventory.ps1',
         'docs/DATABASES.md', 'collector/database_reader.py', 'collector/tests/test_database_reader.py',
         'backend/cloudscope/databases.py', 'backend/cloudscope/database_demo.py', 'backend/tests/test_databases.py',
-        'frontend/src/databases.ts', 'frontend/src/DatabasePanel.tsx', 'frontend/tests/databases.test.ts', 'scripts/OCI-Databases.ps1'
+        'frontend/src/databases.ts', 'frontend/src/DatabasePanel.tsx', 'frontend/tests/databases.test.ts', 'scripts/OCI-Databases.ps1',
+        'docs/REGIONAL.md', 'backend/cloudscope/regional.py', 'backend/cloudscope/regional_demo.py', 'backend/tests/test_regional.py',
+        'collector/regional_runner.py', 'collector/tests/test_regional_runner.py', 'frontend/src/regional.ts', 'frontend/src/RegionalCoverage.tsx',
+        'frontend/tests/regional.test.ts', 'scripts/OCI-RegionalSync.ps1', 'scripts/Demo-Regional.ps1'
     )
     foreach ($path in $required) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Arquivo ausente: $path" }

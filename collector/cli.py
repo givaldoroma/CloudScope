@@ -11,6 +11,7 @@ from cost_reports import console_result, test_cost_reports
 from csv_download import download_reports
 from inventory_reader import collect_inventory
 from database_reader import collect_databases
+from regional_runner import run_regional
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -77,6 +78,15 @@ def main():
     databases.add_argument("--scope", choices=["tenancy"], required=True)
     databases.add_argument("--regions", nargs="+", default=["home"])
     databases.add_argument("--output", type=Path, default=ROOT / "data/oci-lab/databases/captures")
+    regional = commands.add_parser("regional", help="Inventário em lotes sequenciais com preservação por região")
+    regional.add_argument("--scope", choices=["tenancy"], required=True)
+    regional.add_argument("--workspace", type=Path, required=True)
+    regional.add_argument("--app-python", type=Path, required=True)
+    regional.add_argument("--regions", nargs="+", default=["all"])
+    regional.add_argument("--modules", nargs="+", choices=["inventory","databases"], default=["inventory","databases"])
+    regional.add_argument("--batch-size", type=int, choices=range(1,4), default=2)
+    regional.add_argument("--refresh-existing", action="store_true")
+    regional.add_argument("--resume", type=Path)
     args = parser.parse_args()
     try:
         reader = OCIReader(args.config_file, args.profile)
@@ -96,6 +106,10 @@ def main():
             result = collect_inventory(reader, args.output, args.regions)
         elif args.command == "databases":
             result = collect_databases(reader, args.output, args.regions)
+        elif args.command == "regional":
+            result = run_regional(reader,args.config_file,args.profile,args.app_python,args.workspace,args.regions,args.modules,args.batch_size,args.refresh_existing,args.resume)
+            print(json.dumps(result,ensure_ascii=True,indent=2))
+            return 0 if result['status'] in ('completed','completed_with_gaps') else 2
         else:
             reader.discover()
             reader.check_cost_reports()

@@ -1,5 +1,9 @@
 # Reproduzir o CloudScope pelo Git
 
+## Cobertura regional — 0.6.0 / fase 4C
+
+Siga [REGIONAL](REGIONAL.md) para consultar em lotes, preservar regiões anteriores, retomar pelo checkpoint e interpretar consulta vazia versus indisponibilidade. O script padrão usa duas regiões por lote e a identidade própria do cliente. Capturas e relatórios são privados; o publicador gera somente a cobertura fictícia interna. Registre o commit e confira datas por região antes de interpretar contagens como atuais.
+
 ## Bancos, CDBs e PDBs — 0.5.0 / fase 4B
 
 Depois de validar o exemplo, siga [DATABASES](DATABASES.md). O comando OCI-Databases usa a sessão do próprio cliente e APIs do plano de controle, sem credenciais SQL. O padrão é a home region e a autorização da tenancy deve ser confirmada antes da primeira coleta. Vínculos/classificação/desconhecimento e falhas ficam explícitos; não copie capturas ou sessões do laboratório. O fixture público tem dez registros gerados do zero, separados dos dados reais e dos custos. A versão 0.5.0 corresponde à extensão de inventário, mantendo a fase de créditos/projeções no roteiro.
