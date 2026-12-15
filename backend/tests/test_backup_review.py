@@ -100,6 +100,8 @@ class BackupReviewTests(unittest.TestCase):
         with self.assertRaises(DataError):
             export_review(self.workspace, manifest, generated_at=self.now)
         self.assertEqual(manifest.read_bytes(), original)
+        with self.assertRaises(DataError):
+            export_review(self.workspace, self.root / 'MANIFEST.JSON', generated_at=self.now)
         self.assertTrue(before)
 
     def test_dates_are_observation_dates_and_future_clock_is_explicit(self):

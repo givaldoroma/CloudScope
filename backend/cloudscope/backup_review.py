@@ -148,7 +148,7 @@ def export_review(workspace, output, *, generated_at=None):
     target = output.resolve()
     if target.is_relative_to(ROOT) and not target.is_relative_to(ROOT / 'data'):
         raise DataError('Revisões devem ficar em data/, fora dos diretórios públicos.')
-    if target.suffix.lower() != '.json' or target.name in ('manifest.json', 'last-attempt.json', 'regional-index.json', 'coverage.json', 'run.json', 'plan.json'):
+    if target.suffix.lower() != '.json' or target.name.lower() in ('manifest.json', 'last-attempt.json', 'regional-index.json', 'coverage.json', 'run.json', 'plan.json'):
         raise DataError('Informe um arquivo JSON próprio para a revisão, sem substituir catálogos ou checkpoints.')
     if target.exists():
         try:
