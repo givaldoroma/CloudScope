@@ -59,6 +59,8 @@ Referências Oracle: [políticas do Base Database](https://docs.oracle.com/en/cl
 
 ## Testar sem OCI e replicar
 
+Para organizar os fatos já coletados, execute `scripts/Review-Backups.ps1`. O [roteiro de revisão](BACKUP-REVIEW.md) separa bancos AVAILABLE de encerrados, preserva datas e identifica informações não confirmadas em um relatório JSON privado, sem novas consultas OCI.
+
 `scripts/Demo.ps1` gera seis entidades inteiramente fictícias de proteção, incluindo backup FAILED mais recente que ACTIVE, automático desativado, flag ADB desconhecida, política negada e PDB sem pai confirmado. O publicador cria esse conjunto em diretório temporário sem ler a base real. Testes cobrem paginação, dados sensíveis excluídos, erro sem zero, retenção do snapshot e herança sem duplicar contagens.
 
 Antes de usar no cliente, valide o exemplo, selecione o commit aprovado, recrie as dependências fixadas e configure uma identidade própria com leitura autorizada. Registre a abrangência das fontes e as metas de negócio antes de propor avaliação de conformidade. Este bloco não autoriza nem realiza teste de restauração.

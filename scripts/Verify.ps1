@@ -41,7 +41,9 @@ try {
         'frontend/tests/regional.test.ts', 'scripts/OCI-RegionalSync.ps1', 'scripts/Demo-Regional.ps1',
         'docs/BACKUPS.md', 'backend/cloudscope/backups.py', 'backend/cloudscope/backup_contract.py', 'backend/cloudscope/backup_demo.py',
         'backend/tests/test_backups.py', 'collector/backup_reader.py', 'collector/tests/test_backup_reader.py',
-        'frontend/src/backups.ts', 'frontend/src/BackupPanel.tsx', 'frontend/tests/backups.test.ts', 'scripts/OCI-Backups.ps1'
+        'frontend/src/backups.ts', 'frontend/src/BackupPanel.tsx', 'frontend/tests/backups.test.ts', 'scripts/OCI-Backups.ps1',
+        'backend/cloudscope/backup_review.py', 'backend/tests/test_backup_review.py',
+        'scripts/Review-Backups.ps1', 'docs/BACKUP-REVIEW.md'
     )
     foreach ($path in $required) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Arquivo ausente: $path" }

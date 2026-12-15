@@ -1,5 +1,12 @@
 # Registro de mudanças
 
+## 0.7.1 — Revisão local de proteção
+
+- PR #9 consolidado; relatório privado dos fatos de backup, sem consultas OCI ou correções automáticas.
+- Bancos AVAILABLE, STOPPED e encerrados separados; referência herdada do CDB sem duplicar achados nos PDBs.
+- Datas e lacunas de cobertura preservadas; valores desconhecidos não viram zero nem avaliação de SLA.
+- Exportação JSON atômica com proteção de catálogos/destinos existentes, roteiro de reprodução e testes fictícios.
+
 ## 0.7.0 — Backups e políticas dos bancos
 
 - Consulta somente leitura de configuração e histórico OCI, com política DBRS quando houver vínculo explícito.

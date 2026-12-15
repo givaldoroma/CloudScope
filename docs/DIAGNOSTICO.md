@@ -1,6 +1,8 @@
 # Diagnóstico da fase 0
 
-Atualização 0.7.0, bloco 6A: PR #8 consolidado; configuração e histórico de backups consultados somente leitura, com fontes não exaustivas e sem teste de restauração. As evidências do laboratório permanecem privadas.
+Atualização 0.7.1, bloco 6A.2: PR #9 consolidado; revisão local de fatos de proteção, com estados e datas separados, relatório privado e sem avaliação de conformidade. Resultados e mensagens reais do laboratório permanecem somente em data/.
+
+Validação anterior 0.7.0, bloco 6A: PR #8 consolidado; configuração e histórico de backups consultados somente leitura, com fontes não exaustivas e sem teste de restauração. As evidências do laboratório permanecem privadas.
 
 Validação anterior 0.6.0, fase 4C: PR #7 consolidado e inventário ampliado em lotes regionais somente leitura. Snapshots anteriores foram preservados e os módulos executados nas regiões READY, com consultas vazias e detalhes não confirmados registrados. A consolidação reconciliou os valores do Parquet e manteve datas por região. Nenhum dado real integra a demonstração ou o Git; a evidência detalhada fica no relatório privado da execução.
 
