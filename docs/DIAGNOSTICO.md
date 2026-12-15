@@ -1,5 +1,7 @@
 # Diagnóstico da fase 0
 
+Atualização 0.8.0, bloco 5A: PR #10 consolidado; catálogo financeiro OneSubscription somente leitura e cenários fictícios, com precisão decimal e fontes separadas. Nenhuma projeção sobre saldo real está habilitada. Evidências financeiras do laboratório ficam em data/.
+
 Atualização 0.7.1, bloco 6A.2: PR #9 consolidado; revisão local de fatos de proteção, com estados e datas separados, relatório privado e sem avaliação de conformidade. Resultados e mensagens reais do laboratório permanecem somente em data/.
 
 Validação anterior 0.7.0, bloco 6A: PR #8 consolidado; configuração e histórico de backups consultados somente leitura, com fontes não exaustivas e sem teste de restauração. As evidências do laboratório permanecem privadas.

@@ -1,5 +1,12 @@
 # Registro de mudanças
 
+## 0.8.0 — Catálogo financeiro e cenários fictícios
+
+- PR #10 consolidado; leitura OneSubscription de assinaturas e linhas com moeda, vigência e saldos reportados.
+- JSON monetário preservado como Decimal e Parquet, com captura por campos permitidos e reconciliação integral.
+- Tela de créditos/contratos e simulador fictício de consumo diário, aportes e vencimento, com fórmulas explícitas.
+- Configuração local, testes de paridade Decimal/BigInt e bloqueio de uso de saldos reais nas projeções desta etapa.
+
 ## 0.7.1 — Revisão local de proteção
 
 - PR #9 consolidado; relatório privado dos fatos de backup, sem consultas OCI ou correções automáticas.

@@ -57,6 +57,18 @@ def main() -> int:
     backup_review = commands.add_parser('backup-review', help='Revisar fatos de proteção em relatório privado, sem consultar OCI')
     backup_review.add_argument('--workspace', type=Path, required=True)
     backup_review.add_argument('--output', type=Path, required=True)
+    finance_import = commands.add_parser('import-finance', help='Validar catálogo financeiro separado dos custos')
+    finance_import.add_argument('capture', type=Path)
+    finance_import.add_argument('--workspace', type=Path, required=True)
+    finance_demo = commands.add_parser('finance-demo', help='Gerar finanças e cenários fictícios')
+    finance_demo.add_argument('--workspace', type=Path, required=True)
+    finance_failure = commands.add_parser('finance-failure', help='Registrar erro sanitizado sem substituir o catálogo financeiro')
+    finance_failure.add_argument('error', type=Path)
+    finance_failure.add_argument('--workspace', type=Path, required=True)
+    project = commands.add_parser('finance-project', help='Executar cenário local explícito, sem consultar a OCI')
+    project.add_argument('scenario', type=Path)
+    project.add_argument('--workspace', type=Path, required=True)
+    project.add_argument('--output', type=Path, required=True)
     regional_prepare = commands.add_parser("regional-prepare", help="Preparar catálogo preservando snapshots legados")
     regional_prepare.add_argument("plan", type=Path)
     regional_prepare.add_argument("--workspace", type=Path, required=True)
@@ -72,6 +84,21 @@ def main() -> int:
             command.add_argument("file", type=Path)
     args = parser.parse_args()
     try:
+        if args.command == 'finance-failure':
+            from cloudscope.finance import record_failure
+            if args.error.stat().st_size > 4096: raise DataError('Diagnóstico excede o limite.')
+            print(json.dumps(record_failure(args.workspace, json.loads(args.error.read_text(encoding='utf-8-sig'))), ensure_ascii=True)); return 0
+        if args.command == 'import-finance':
+            from cloudscope.finance import import_finance
+            from cloudscope.databases import workspace_account
+            result = import_finance(args.capture, args.workspace.parent / 'finance', workspace_account(args.workspace))
+            print(json.dumps(result, ensure_ascii=True)); return 0 if result['published'] else 2
+        if args.command == 'finance-demo':
+            from cloudscope.finance_demo import generate_finance_demo
+            print(json.dumps(generate_finance_demo(args.workspace), ensure_ascii=True)); return 0
+        if args.command == 'finance-project':
+            from cloudscope.finance_scenario import export_scenario
+            print(json.dumps(export_scenario(args.workspace, args.scenario, args.output), ensure_ascii=True)); return 0
         if args.command == 'backup-review':
             from cloudscope.backup_review import export_review
             print(json.dumps(export_review(args.workspace, args.output), ensure_ascii=True))

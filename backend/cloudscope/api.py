@@ -16,6 +16,9 @@ from .formats import DataError
 from .inventory import account_for_cost_store, inventory_dashboard
 from .databases import database_dashboard, workspace_account
 from .backups import backup_dashboard
+from .finance import finance_dashboard
+from .projections import simulate_demo
+import json
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -118,6 +121,38 @@ def create_app(store: Path | None = None, frontend: Path | None = None, instance
         except DataError as exc:raise HTTPException(status_code=422,detail=str(exc)) from exc
         except (OSError,ValueError,KeyError,TypeError,duckdb.Error) as exc:
             raise HTTPException(status_code=503,detail='Metadados de proteção indisponíveis. Confira a coleta e o diagnóstico local.') from exc
+
+    @app.get('/api/finance')
+    def get_finance(
+        currency: Annotated[str | None, Query(pattern=r'^[A-Z]{3}$')] = None,
+        record_type: Annotated[str | None, Query(pattern=r'^(Subscription|SubscribedService)$')] = None,
+        page: Annotated[int, Query(ge=1)] = 1,
+        page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+    ):
+        try:
+            return finance_dashboard(data_store.parent / 'finance', expected_account=workspace_account(data_store),
+                                     currency=currency, record_type=record_type, page=page, page_size=page_size)
+        except DataError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except (OSError, ValueError, KeyError, TypeError, duckdb.Error) as exc:
+            raise HTTPException(status_code=503, detail='Catálogo financeiro indisponível. Confira a captura e o diagnóstico local.') from exc
+
+    @app.get('/api/finance/project')
+    def get_projection(
+        scenario_id: Annotated[str, Query(pattern=r'^(demo-usd|demo-brl)$')],
+        snapshot_version: Annotated[str, Query(pattern=r'^[a-f0-9]{64}$')],
+        daily_spend: Annotated[str, Query(min_length=1, max_length=100)],
+        horizon_days: Annotated[int, Query(ge=1, le=366)] = 90,
+        contributions: Annotated[str, Query(max_length=20000)] = '[]',
+    ):
+        try:
+            return simulate_demo(scenario_id, snapshot_version, daily_spend, horizon_days, json.loads(contributions))
+        except DataError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except json.JSONDecodeError as exc:
+            raise HTTPException(status_code=422, detail='Aportes previstos precisam ser uma lista JSON válida.') from exc
+        except (OSError, ValueError, KeyError, TypeError, duckdb.Error) as exc:
+            raise HTTPException(status_code=503, detail='Fonte local da projeção indisponível.') from exc
 
     static = frontend if frontend is not None else ROOT / "frontend/dist"
     if static.is_dir():

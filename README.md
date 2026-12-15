@@ -1,6 +1,6 @@
 # CloudScope
 
-Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional. A versão 0.7.1 inclui revisão local e acrescenta configuração e histórico de backups dos bancos, somente leitura, com referência do CDB para PDB e limites de recuperação explícitos. Mantém cobertura regional em pequenos lotes e preservação de snapshots.
+Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional. A versão 0.8.0 inicia créditos, contratos e projeções com catálogo OneSubscription somente leitura e cenários inteiramente fictícios. Mantém custos, inventários, backups e relatórios privados separados, com origem e limites explícitos.
 
 ## Primeira versão funcional — fase 2
 
@@ -91,6 +91,10 @@ Para usar uma base CSV já importada, encerre a instância demo e inicie com `sc
 
 `scripts/OCI-Backups.ps1 -Scope Tenancy -BatchSize 2` atualiza o inventário de bancos e consulta configuração/histórico, somente leitura. A tela **Backups e proteção** separa flag automática, último registro, último ACTIVE e referência herdada do CDB. Mantém estados do inventário e datas por região; não presume RPO nem comprova restauração. Veja [BACKUPS](docs/BACKUPS.md) para limites e reprodução. A pendência financeira CSV permanece independente.
 
+## Fase 5 — créditos, contratos e projeções
+
+`scripts/OCI-Finance.ps1 -Scope Tenancy` atualiza o catálogo financeiro da conta vinculada. A tela **Créditos e projeções** mostra assinaturas, linhas, moeda e valores reportados; as simulações usam apenas exemplos fictícios, conforme a opção do responsável. Veja [PHASE5](docs/PHASE5.md) para fontes, fórmulas, configuração local e reprodução.
+
 ## Limites e transparência
 
 Após a coleta, `scripts/Review-Backups.ps1` gera um relatório privado para revisão, com bancos AVAILABLE, STOPPED e encerrados separados. O comando usa somente o snapshot local e mantém informações desconhecidas explícitas. Veja [revisão de proteção](docs/BACKUP-REVIEW.md).
@@ -107,6 +111,6 @@ Após a coleta, `scripts/Review-Backups.ps1` gera um relatório privado para rev
 
 [Arquitetura](docs/ARCHITECTURE.md) · [Dados](docs/DATA.md) · [API/dashboard](docs/PHASE2.md) · [Reprodução](docs/REPLICATION.md) · [Validação da ingestão](docs/PHASE1-VALIDATION.md) · [Versões](docs/DIAGNOSTICO.md) · [Git/GitHub](docs/GITHUB.md) · [Soluções de problemas](docs/TROUBLESHOOTING.md) · [Mudanças](CHANGELOG.md)
 
-Git registra o histórico; GitHub hospeda o repositório; GitHub Actions executa testes e publicação. O responsável pelo projeto define os requisitos de infraestrutura/cloud, valida a interpretação dos custos e acompanha decisões técnicas; a implementação é assistida por IA. A conexão foi testada em laboratório autorizado, com dados reais apenas locais. Não há economia financeira medida nem validação em cliente nesta entrega. Inventário, CDB/PDB, créditos e os demais módulos seguem no roteiro.
+Git registra o histórico; GitHub hospeda o repositório; GitHub Actions executa testes e publicação. O responsável pelo projeto define os requisitos de infraestrutura/cloud, valida a interpretação dos custos e acompanha decisões técnicas; a implementação é assistida por IA. A conexão foi testada em laboratório autorizado, com dados reais apenas locais. Não há economia financeira medida nem validação em cliente nesta entrega. Os módulos entregues e os blocos pendentes estão identificados no roteiro de evolução.
 
 Código original sob [MIT](LICENSE). Dados reais de clientes não fazem parte do portfólio.

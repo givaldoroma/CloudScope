@@ -9,7 +9,7 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 | 2 | Consultar via DuckDB/FastAPI e exibir painel React | Total, evolução, serviços, filtros e tabela validados; preparar/iniciar/verificar/encerrar seguindo README | Implementado e testado; publicação estática automatizada |
 | 3 | Coletar dados OCI com SDK Python e diagnóstico CLI | Consultas somente leitura com regiões, compartimentos e falhas de acesso identificados | Cost Analysis validado; acesso CSV corrigido e auditoria executada, com importação financeira bloqueada por moeda ausente/correções |
 | 4 | Inventariar recursos e CDB/PDB | Origem dos metadados identificada; acesso SQL separado e nunca presumido | Blocos 4A e 4B: Compute/volumes e bancos/CDB/PDB por APIs, com coletores, Parquet, telas e exemplos fictícios; cobertura regional parcial |
-| 5 | Créditos, contratos e projeções | Origens, fórmulas, moedas e premissas verificáveis | Planejado |
+| 5 | Créditos, contratos e projeções | Origens, fórmulas, moedas e premissas verificáveis | Bloco 5A implementado: catálogo OneSubscription e cenários fictícios; simulações reais e validação jurídica pendentes |
 | 6 | Entregas independentes de backups, segurança, auditoria e redes | Critérios definidos antes de cada módulo | Bloco 6A implementado: configuração/histórico de backups somente leitura; restauração, metas e demais módulos pendentes |
 | 7 | Consolidar portfólio e versões | Demo pública, capturas fictícias e instruções reproduzíveis | Planejado |
 
@@ -86,3 +86,7 @@ Ao iniciar cada fase, registrar versões compatíveis consultadas em documentaç
 Antecipado por solicitação do responsável após a consolidação do PR #8. Veja [BACKUPS](BACKUPS.md): configuração, histórico e vínculos separados, sem SQL ou restauração. A fase 5 e a aprovação financeira CSV permanecem pendentes.
 
 O bloco 6A.2 organiza fatos e lacunas por estado do banco para revisão humana, sem avaliar SLA ou executar correções. Veja [BACKUP-REVIEW](BACKUP-REVIEW.md). Após registrar a revisão do ambiente, o próximo bloco recomendado é especificar fontes e regras da fase 5; custos CSV continuam sujeitos à validação já documentada.
+
+## Fase 5A: catálogo financeiro e cenários
+
+PR #10 consolidado. Veja [PHASE5](PHASE5.md): assinaturas e linhas pela OCI, com dinheiro exato e origens identificadas. A opção do responsável é manter somente cenários fictícios nesta etapa. O próximo bloco depende de confirmar premissas e escopo para simulações reais; documentos jurídicos e CSV financeiro continuam independentes.

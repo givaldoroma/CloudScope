@@ -3,6 +3,7 @@ import type { CostRecord, Dashboard, Filters } from './types';
 import { filterInventory, type Inventory, type InventoryFilters } from './inventory';
 import { filterDatabases, type Databases, type DatabaseFilters } from './databases';
 import {filterProtection,type Protection,type ProtectionFilters} from './backups';
+import {filterFinance,simulateScenario,type Finance,type FinanceFilters,type ScenarioSet,type Contribution,type Projection} from './finance';
 
 export const staticMode = import.meta.env.MODE === 'demo';
 let publicData: Promise<Dashboard> | undefined;
@@ -87,5 +88,25 @@ export async function loadProtection(filters:ProtectionFilters,signal?:AbortSign
  if(resource){params.set('resource_id',resource.id);params.set('region',resource.region);}
  const response=await fetch(`/api/backups?${params}`,{signal,cache:'no-store'});
  if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(typeof error.detail==='string'?error.detail:'Proteção indisponível.');}
+ return response.json();
+}
+
+let financeDemo:Promise<Finance>|undefined;
+export async function loadFinance(filters:FinanceFilters,signal?:AbortSignal):Promise<Finance>{
+ if(staticMode){
+  financeDemo??=fetch(new URL('finance-demo.json',document.baseURI)).then(async response=>{if(!response.ok)throw new Error('Exemplo financeiro indisponível.');return response.json() as Promise<Finance>;}).catch(error=>{financeDemo=undefined;throw error;});
+  return filterFinance(await financeDemo,filters);
+ }
+ const params=new URLSearchParams();for(const [key,value]of Object.entries(filters))if(value!=='')params.set(key,String(value));
+ const response=await fetch(`/api/finance?${params}`,{signal,cache:'no-store'});
+ if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(typeof error.detail==='string'?error.detail:'Catálogo financeiro indisponível.');}
+ return response.json();
+}
+export async function loadProjection(scenarios:ScenarioSet,id:string,daily:string,horizon:number,events:Contribution[]):Promise<Projection>{
+ if(staticMode)return simulateScenario(scenarios,id,scenarios.version,daily,horizon,events);
+ // A API aceita apenas os identificadores dos modelos fictícios; nenhum saldo observado é enviado.
+ const params=new URLSearchParams({scenario_id:id,snapshot_version:scenarios.version,daily_spend:daily,horizon_days:String(horizon),contributions:JSON.stringify(events)});
+ const response=await fetch(`/api/finance/project?${params}`,{cache:'no-store'});
+ if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(typeof error.detail==='string'?error.detail:'Cenário indisponível.');}
  return response.json();
 }

@@ -43,7 +43,11 @@ try {
         'backend/tests/test_backups.py', 'collector/backup_reader.py', 'collector/tests/test_backup_reader.py',
         'frontend/src/backups.ts', 'frontend/src/BackupPanel.tsx', 'frontend/tests/backups.test.ts', 'scripts/OCI-Backups.ps1',
         'backend/cloudscope/backup_review.py', 'backend/tests/test_backup_review.py',
-        'scripts/Review-Backups.ps1', 'docs/BACKUP-REVIEW.md'
+        'scripts/Review-Backups.ps1', 'docs/BACKUP-REVIEW.md',
+        'docs/PHASE5.md', 'collector/finance_reader.py', 'collector/tests/test_finance_reader.py',
+        'backend/cloudscope/finance.py', 'backend/cloudscope/projections.py', 'backend/cloudscope/finance_demo.py', 'backend/cloudscope/finance_scenario.py',
+        'backend/tests/test_finance.py', 'backend/tests/test_projections.py', 'frontend/src/finance.ts', 'frontend/src/FinancePanel.tsx',
+        'frontend/tests/finance.test.ts', 'scripts/OCI-Finance.ps1'
     )
     foreach ($path in $required) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Arquivo ausente: $path" }
@@ -62,7 +66,7 @@ try {
     $privatePaths = @('.oci/config', '.aws/credentials', '.env', '.env.local',
         'private.pem', 'private.key', 'data/raw/source.csv.gz', 'export.csv',
         'costs.parquet', 'local.duckdb', 'local.duckdb.wal', 'logs/app.log', '.venv/pyvenv.cfg',
-        'private-store/manifest.json', 'private-store/.write.lock', 'frontend/public/demo.json', 'frontend/public/inventory-demo.json', 'frontend/public/database-demo.json', 'frontend/public/backup-demo.json',
+        'private-store/manifest.json', 'private-store/.write.lock', 'frontend/public/demo.json', 'frontend/public/inventory-demo.json', 'frontend/public/database-demo.json', 'frontend/public/backup-demo.json', 'frontend/public/finance-demo.json',
         'frontend/dist/index.html', 'frontend/dist-demo/index.html', '.runtime/server.json',
         'security_token', 'private/session.token', '.venv-oci/pyvenv.cfg')
     foreach ($path in $privatePaths) {

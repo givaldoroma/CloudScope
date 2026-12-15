@@ -126,3 +126,7 @@ Todos ficam fora do Git. A data de modificação local registrada não é a data
 ## Backups e políticas
 
 Após bancos e cobertura regional, siga [BACKUPS](BACKUPS.md) com identidade própria e apenas leitura. Compare configuração, histórico e herança CDB/PDB; registre lacunas de fonte e não classifique conformidade sem metas aprovadas. Não copie capturas ou sessões do laboratório.
+
+## Créditos, contratos e projeções
+
+Siga [PHASE5](PHASE5.md) com uma identidade própria do cliente. Primeiro valide o catálogo sintético e os cenários; depois consulte somente as fontes financeiras autorizadas. Moedas, assinaturas, linhas e cenários permanecem separados. A versão atual bloqueia cenários vinculados a saldos reais.

@@ -61,6 +61,9 @@ def main():
     costs.add_argument("--scope", choices=["tenancy"], required=True)
     costs.add_argument("--day", type=date.fromisoformat, required=True)
     costs.add_argument("--output", type=Path, default=ROOT / "data/oci-lab/captures")
+    finance = commands.add_parser('finance', help='Assinaturas e linhas financeiras OneSubscription, somente leitura')
+    finance.add_argument('--scope', choices=['tenancy'], required=True)
+    finance.add_argument('--output', type=Path, default=ROOT / 'data/oci-lab/finance/captures')
     status = commands.add_parser("status")
     status.add_argument("--output", type=Path, default=ROOT / "data/oci-lab/connection.local.json")
     reports = commands.add_parser("reports", help="Testar listagem e download limitado dos CSVs, sem importação")
@@ -94,6 +97,9 @@ def main():
             raise ValueError("O perfil aponta para outra conta. Use uma base local separada.")
         if args.command == "costs":
             result = collect(reader, args.day, args.output)
+        elif args.command == 'finance':
+            from finance_reader import collect_finance
+            result = collect_finance(reader, args.output)
         elif args.command == "reports":
             reader.discover()
             result = console_result(test_cost_reports(reader, args.output))
