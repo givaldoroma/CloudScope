@@ -10,7 +10,7 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 | 3 | Coletar dados OCI com SDK Python e diagnóstico CLI | Consultas somente leitura com regiões, compartimentos e falhas de acesso identificados | Cost Analysis validado; acesso CSV corrigido e auditoria executada, com importação financeira bloqueada por moeda ausente/correções |
 | 4 | Inventariar recursos e CDB/PDB | Origem dos metadados identificada; acesso SQL separado e nunca presumido | Blocos 4A e 4B: Compute/volumes e bancos/CDB/PDB por APIs, com coletores, Parquet, telas e exemplos fictícios; cobertura regional parcial |
 | 5 | Créditos, contratos e projeções | Origens, fórmulas, moedas e premissas verificáveis | Planejado |
-| 6 | Entregas independentes de backups, segurança, auditoria e redes | Critérios definidos antes de cada módulo | Planejado |
+| 6 | Entregas independentes de backups, segurança, auditoria e redes | Critérios definidos antes de cada módulo | Bloco 6A implementado: configuração/histórico de backups somente leitura; restauração, metas e demais módulos pendentes |
 | 7 | Consolidar portfólio e versões | Demo pública, capturas fictícias e instruções reproduzíveis | Planejado |
 
 ## Fase 0: concluída
@@ -80,3 +80,7 @@ O bloco 4C amplia a cobertura em lotes regionais e mantém a preservação por r
 A primeira versão inclui as fases 1 e 2: exemplo pequeno e reproduzível, ingestão validada, consulta DuckDB, API e dashboard local com total, evolução, distribuição por serviço, filtros por período/serviço/região/compartimento e tabela dos registros filtrados. Funciona sem credenciais, impede duplicação e oferece scripts de preparação, início, verificação e encerramento. Limites do perfil de ingestão permanecem explícitos.
 
 Ao iniciar cada fase, registrar versões compatíveis consultadas em documentação oficial, dependências do usuário, comandos completos e critérios de aceite. A publicação estática será preparada quando houver um painel demonstrável.
+
+## Bloco 6A: proteção dos bancos
+
+Antecipado por solicitação do responsável após a consolidação do PR #8. Veja [BACKUPS](BACKUPS.md): configuração, histórico e vínculos separados, sem SQL ou restauração. A fase 5 e a aprovação financeira CSV permanecem pendentes.

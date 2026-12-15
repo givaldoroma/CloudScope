@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory = $true)][ValidateSet('Tenancy')][string]$Scope,
     [ValidatePattern('^[A-Za-z][A-Za-z0-9_-]{0,63}$')][string]$Profile = 'CLOUDSCOPE_LAB',
     [string[]]$Regions = @('all'),
-    [ValidateSet('inventory','databases')][string[]]$Modules = @('inventory','databases'),
+    [ValidateSet('inventory','databases','backups')][string[]]$Modules = @('inventory','databases'),
     [ValidateRange(1,3)][int]$BatchSize = 2,
     [string]$Store = 'data/oci-lab/store',
     [switch]$RefreshExisting,

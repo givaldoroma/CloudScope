@@ -65,3 +65,7 @@ O perfil `oci-usage-api-v1` usa JSON bruto da resposta em fluxo do SDK, Decimal 
 Os perfis CSV e API ficam em bases separadas. A API Cost Analysis retorna agrupamentos diários, não linhas individuais de recurso. resourceId fica nulo; nomes de compartimentos vêm do IAM no momento da coleta. A interface suporta até 18 casas com BigInt e identifica dados parciais e agregados. A demonstração pública continua sendo gerada somente do exemplo fictício de oito casas. Capturas e destino de snapshots reais são recusados nos diretórios públicos do repositório.
 
 Autenticação (quem entra) e IAM (o que essa identidade pode consultar) são tratados separadamente. Perfis são inspecionados sem exibir valores de credenciais. Credenciais ficam fora do repositório e somente no coletor. A descoberta identifica regiões inscritas, compartimentos IAM acessíveis e operações/endpoints efetivos; isso não comprova inventário ou permissões de todos os serviços. Falhas de relatórios CSV são registradas separadamente do acesso à API Cost Analysis.
+
+## Proteção de bancos
+
+O coletor `backup_reader` recebe alvos do inventário validado da mesma conta/região. O contrato `oci-backups-v1` usa campos permitidos e histórico limitado, validado integralmente antes do Parquet. O catálogo `oci-backups-regional-v1` reutiliza a publicação regional, independente de custos. `/api/backups` expõe somente GET e carrega histórico no detalhe; o frontend mantém configuração, execução e evidência de restauração separadas. Consulte [BACKUPS](BACKUPS.md).

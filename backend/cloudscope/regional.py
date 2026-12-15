@@ -13,7 +13,7 @@ from .formats import DataError
 from .ingest import stamp, writer_lock
 
 ROOT = Path(__file__).resolve().parents[2]
-PROFILES = {"inventory": "oci-inventory-v1", "databases": "oci-databases-v1"}
+PROFILES = {"inventory": "oci-inventory-v1", "databases": "oci-databases-v1", "backups":"oci-backups-v1"}
 REGIONAL_PROFILES = {profile: profile.replace('-v1','-regional-v1') for profile in PROFILES.values()}
 
 
@@ -241,8 +241,11 @@ def register_capture(workspace, module, folder):
     if module == "inventory":
         from .inventory import import_inventory
         return import_inventory(folder, leaf, index["account_hash"])
-    from .databases import import_databases
-    return import_databases(folder, leaf, index["account_hash"])
+    if module=='databases':
+        from .databases import import_databases
+        return import_databases(folder, leaf, index["account_hash"])
+    from .backups import import_backups
+    return import_backups(folder,leaf,index['account_hash'])
 
 
 def record_attempt(workspace, module, region, *, pending=False, error=None):

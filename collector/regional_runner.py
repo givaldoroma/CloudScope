@@ -9,9 +9,10 @@ from pathlib import Path
 from oci_reader import OCIReader, safe_error, utc_now
 from inventory_reader import collect_inventory
 from database_reader import collect_databases
+from backup_reader import collect_backups
 
 ROOT = Path(__file__).resolve().parents[1]
-COLLECTORS = {"inventory": collect_inventory, "databases": collect_databases}
+COLLECTORS = {"inventory": collect_inventory, "databases": collect_databases,'backups':collect_backups}
 
 
 def save(path, value):
@@ -88,7 +89,13 @@ def run_regional(reader, config_file, profile, app_python, workspace, regions=No
                     if current.account_hash!=reader.account_hash:
                         raise ValueError('O perfil mudou de conta durante a execução.')
                     current.regions,current.compartments,current.home_region = reader.regions,reader.compartments,reader.home_region
-                    capture = COLLECTORS[module](current,folder/'captures'/module,[region],discover=False)
+                    if module=='backups':
+                        inputs_path=folder/'backup-inputs'/(region+'.json')
+                        backend(app_python,workspace,'backup-inputs','--region',region,'--output',inputs_path)
+                        inputs=json.loads(inputs_path.read_text(encoding='utf-8'))
+                        capture=collect_backups(current,folder/'captures'/module,inputs,region)
+                    else:
+                        capture = COLLECTORS[module](current,folder/'captures'/module,[region],discover=False)
                     result = backend(app_python,workspace,'regional-import','--module',module,capture['capture'])
                     state['results'][key] = {'region':region,'module':module,**result,'capture':capture['capture']}
                 except Exception as exc:

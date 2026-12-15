@@ -1,5 +1,13 @@
 # Registro de mudanças
 
+## 0.7.0 — Backups e políticas dos bancos
+
+- Consulta somente leitura de configuração e histórico OCI, com política DBRS quando houver vínculo explícito.
+- Referência de CDB para PDB sem duplicar quantidade de backups; campos desconhecidos e fontes não exaustivas explícitos.
+- Catálogo regional separado, preservação de snapshots, rota local GET, filtros e detalhes de proteção.
+- Exemplo público inteiramente fictício e testes de paginação, proveniência, falhas e exclusão de credenciais. Nenhum teste de restauração ou SLA presumido.
+
+
 ## 0.6.0 — Cobertura regional em lotes (fase 4C)
 
 - Consolidação do PR #7 e ampliação regional somente leitura, com lotes sequenciais, checkpoint, retomada e interrupção por autenticação.

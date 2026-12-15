@@ -1,6 +1,6 @@
 # CloudScope
 
-Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional. A versão 0.6.0 amplia o inventário por região em pequenos lotes, com preservação de snapshots, matriz de cobertura e distinção entre consulta vazia, falha e dados não consultados.
+Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional. A versão 0.7.0 acrescenta configuração e histórico de backups dos bancos, somente leitura, com referência do CDB para PDB e limites de recuperação explícitos. Mantém cobertura regional em pequenos lotes e preservação de snapshots.
 
 ## Primeira versão funcional — fase 2
 
@@ -86,6 +86,10 @@ Após preparar e autenticar a conta autorizada, `scripts/OCI-Sync.ps1 -Scope Ten
 Siga [REPLICATION](docs/REPLICATION.md): clone o código, registre a revisão usada, recrie as dependências e valide primeiro o exemplo fictício. Para repetir exatamente uma entrega, selecione o commit completo registrado ou a referência de versão publicada. **Código, dados locais e credenciais são tratados separadamente.**
 
 Para usar uma base CSV já importada, encerre a instância demo e inicie com `scripts/Start.ps1 -Store .\data\client\store`. A importação CSV continua por `Import-Costs.ps1`, com inspeção e classificação explícitas. O teste real da fase 3 foi feito pelo SDK/Cost Analysis; nenhum CSV real de cliente foi validado. Não exponha a API local na rede: esta versão não tem autenticação de aplicação.
+
+## Backups e políticas
+
+`scripts/OCI-Backups.ps1 -Scope Tenancy -BatchSize 2` atualiza o inventário de bancos e consulta configuração/histórico, somente leitura. A tela **Backups e proteção** separa flag automática, último registro, último ACTIVE e referência herdada do CDB. Mantém estados do inventário e datas por região; não presume RPO nem comprova restauração. Veja [BACKUPS](docs/BACKUPS.md) para limites e reprodução. A pendência financeira CSV permanece independente.
 
 ## Limites e transparência
 

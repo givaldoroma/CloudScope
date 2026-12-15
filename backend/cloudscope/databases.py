@@ -30,7 +30,7 @@ CLASSIFICATION = """CASE WHEN resource_type='PluggableDatabase' THEN 'PDB'
 
 def workspace_account(cost_store):
     accounts = {account_for_cost_store(cost_store)}
-    for name in ("inventory", "databases"):
+    for name in ("inventory", "databases", "backups"):
         for file in ("manifest.json", "last-attempt.json"):
             path = cost_store.parent / name / file
             if path.exists():

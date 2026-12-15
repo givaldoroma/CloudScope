@@ -83,7 +83,7 @@ def main():
     regional.add_argument("--workspace", type=Path, required=True)
     regional.add_argument("--app-python", type=Path, required=True)
     regional.add_argument("--regions", nargs="+", default=["all"])
-    regional.add_argument("--modules", nargs="+", choices=["inventory","databases"], default=["inventory","databases"])
+    regional.add_argument("--modules", nargs="+", choices=["inventory","databases",'backups'], default=["inventory","databases"])
     regional.add_argument("--batch-size", type=int, choices=range(1,4), default=2)
     regional.add_argument("--refresh-existing", action="store_true")
     regional.add_argument("--resume", type=Path)

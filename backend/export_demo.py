@@ -12,6 +12,8 @@ from cloudscope.inventory_demo import generate_inventory_demo
 from cloudscope.database_demo import generate_database_demo
 from cloudscope.databases import database_dashboard
 from cloudscope.regional_demo import apply_regional_demo
+from cloudscope.backup_demo import generate_backup_demo
+from cloudscope.backups import backup_dashboard
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,6 +46,15 @@ def main():
             raise ValueError('A cobertura pública aceita somente fixtures sintéticos.')
         (target.parent/'inventory-demo.json').write_text(json.dumps(inventory,ensure_ascii=False,indent=2),encoding='utf-8')
         (target.parent/'database-demo.json').write_text(json.dumps(databases,ensure_ascii=False,indent=2),encoding='utf-8')
+        generate_backup_demo(root/'store')
+        protection=backup_dashboard(root/'backups',page_size=100)
+        if protection['metadata']['kind']!='synthetic' or protection['summary']['observed']!=6:
+            raise ValueError('A proteção pública aceita somente seis entidades fictícias internas.')
+        for row in protection['records']:
+            if not row['resource_id'].startswith('demo-'):raise ValueError('Identificador público inválido.')
+            detail=backup_dashboard(root/'backups',resource_id=row['resource_id'],region=row['region'])
+            row['backups']=detail['records'][0]['backups']
+        (target.parent/'backup-demo.json').write_text(json.dumps(protection,ensure_ascii=False,indent=2),encoding='utf-8')
         print("Snapshot público gerado exclusivamente com dados fictícios: 84 registros, USD 1333.50000000.")
 
 
