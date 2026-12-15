@@ -54,6 +54,9 @@ def main() -> int:
     backup_inputs.add_argument('--output',type=Path,required=True)
     backup_demo=commands.add_parser('backup-demo',help='Gerar proteção e histórico inteiramente fictícios')
     backup_demo.add_argument('--workspace',type=Path,required=True)
+    backup_review = commands.add_parser('backup-review', help='Revisar fatos de proteção em relatório privado, sem consultar OCI')
+    backup_review.add_argument('--workspace', type=Path, required=True)
+    backup_review.add_argument('--output', type=Path, required=True)
     regional_prepare = commands.add_parser("regional-prepare", help="Preparar catálogo preservando snapshots legados")
     regional_prepare.add_argument("plan", type=Path)
     regional_prepare.add_argument("--workspace", type=Path, required=True)
@@ -69,6 +72,10 @@ def main() -> int:
             command.add_argument("file", type=Path)
     args = parser.parse_args()
     try:
+        if args.command == 'backup-review':
+            from cloudscope.backup_review import export_review
+            print(json.dumps(export_review(args.workspace, args.output), ensure_ascii=True))
+            return 0
         if args.command=='backup-demo':
             from cloudscope.backup_demo import generate_backup_demo
             print(json.dumps(generate_backup_demo(args.workspace),ensure_ascii=True));return 0

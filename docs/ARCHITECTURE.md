@@ -68,4 +68,6 @@ Autenticação (quem entra) e IAM (o que essa identidade pode consultar) são tr
 
 ## Proteção de bancos
 
+`backup-review` percorre um snapshot local consistente, produz fatos por entidade e separa estados do inventário. A exportação JSON privada mantém datas e lacunas, não consulta a OCI, recusa mudança de versão durante a leitura e não substitui catálogos ou arquivos de outra conta. O script `Review-Backups.ps1` usa somente o ambiente da aplicação.
+
 O coletor `backup_reader` recebe alvos do inventário validado da mesma conta/região. O contrato `oci-backups-v1` usa campos permitidos e histórico limitado, validado integralmente antes do Parquet. O catálogo `oci-backups-regional-v1` reutiliza a publicação regional, independente de custos. `/api/backups` expõe somente GET e carrega histórico no detalhe; o frontend mantém configuração, execução e evidência de restauração separadas. Consulte [BACKUPS](BACKUPS.md).

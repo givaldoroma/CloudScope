@@ -75,7 +75,7 @@ Cada fase termina com documentação atualizada e uma entrega verificável. As f
 
 ## Limite da primeira versão funcional
 
-O bloco 4C amplia a cobertura em lotes regionais e mantém a preservação por região, com matriz de resultados e datas próprias. Veja REGIONAL.md. A execução regional do laboratório foi concluída sem alterações na OCI, mantendo detalhes não confirmados e limitações de completude explícitos. Backups/proteção seguem como próximo módulo recomendado; fontes e regras financeiras pendentes continuam separadas.
+O bloco 4C amplia a cobertura em lotes regionais e mantém a preservação por região, com matriz de resultados e datas próprias. Veja REGIONAL.md. A execução regional do laboratório foi concluída sem alterações na OCI, mantendo detalhes não confirmados e limitações de completude explícitos. O bloco 6A de backups/proteção foi consolidado no PR #9; fontes e regras financeiras pendentes continuam separadas.
 
 A primeira versão inclui as fases 1 e 2: exemplo pequeno e reproduzível, ingestão validada, consulta DuckDB, API e dashboard local com total, evolução, distribuição por serviço, filtros por período/serviço/região/compartimento e tabela dos registros filtrados. Funciona sem credenciais, impede duplicação e oferece scripts de preparação, início, verificação e encerramento. Limites do perfil de ingestão permanecem explícitos.
 
@@ -84,3 +84,5 @@ Ao iniciar cada fase, registrar versões compatíveis consultadas em documentaç
 ## Bloco 6A: proteção dos bancos
 
 Antecipado por solicitação do responsável após a consolidação do PR #8. Veja [BACKUPS](BACKUPS.md): configuração, histórico e vínculos separados, sem SQL ou restauração. A fase 5 e a aprovação financeira CSV permanecem pendentes.
+
+O bloco 6A.2 organiza fatos e lacunas por estado do banco para revisão humana, sem avaliar SLA ou executar correções. Veja [BACKUP-REVIEW](BACKUP-REVIEW.md). Após registrar a revisão do ambiente, o próximo bloco recomendado é especificar fontes e regras da fase 5; custos CSV continuam sujeitos à validação já documentada.

@@ -1,6 +1,6 @@
 # CloudScope
 
-Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional. A versão 0.7.0 acrescenta configuração e histórico de backups dos bancos, somente leitura, com referência do CDB para PDB e limites de recuperação explícitos. Mantém cobertura regional em pequenos lotes e preservação de snapshots.
+Análise de custos, inventário e governança da Oracle Cloud Infrastructure (OCI), construída em fases como portfólio profissional. A versão 0.7.1 inclui revisão local e acrescenta configuração e histórico de backups dos bancos, somente leitura, com referência do CDB para PDB e limites de recuperação explícitos. Mantém cobertura regional em pequenos lotes e preservação de snapshots.
 
 ## Primeira versão funcional — fase 2
 
@@ -92,6 +92,8 @@ Para usar uma base CSV já importada, encerre a instância demo e inicie com `sc
 `scripts/OCI-Backups.ps1 -Scope Tenancy -BatchSize 2` atualiza o inventário de bancos e consulta configuração/histórico, somente leitura. A tela **Backups e proteção** separa flag automática, último registro, último ACTIVE e referência herdada do CDB. Mantém estados do inventário e datas por região; não presume RPO nem comprova restauração. Veja [BACKUPS](docs/BACKUPS.md) para limites e reprodução. A pendência financeira CSV permanece independente.
 
 ## Limites e transparência
+
+Após a coleta, `scripts/Review-Backups.ps1` gera um relatório privado para revisão, com bancos AVAILABLE, STOPPED e encerrados separados. O comando usa somente o snapshot local e mantém informações desconhecidas explícitas. Veja [revisão de proteção](docs/BACKUP-REVIEW.md).
 
 - Perfis separados: `oci-proprietary-v1` para CSV manual (8 casas), `oci-proprietary-v2` opcional para variantes conhecidas de CSV (até 18 casas) e `oci-usage-api-v1` para snapshots da API (até 18 casas). FOCUS e correções marcadas em CSV são recusados. Bases existentes não são convertidas automaticamente.
 - O coletor consulta custos da tenancy inteira, com escopo explicitamente autorizado. Não altera IAM ou recursos. O acesso ao bucket de relatórios CSV é verificado separadamente e pode estar indisponível mesmo quando Cost Analysis funciona.

@@ -153,7 +153,7 @@ export default function App() {
       <div className="future-nav" aria-label="Módulos planejados">
         {([['wallet', 'Créditos e projeções'], ['shield', 'Segurança e auditoria'], ['network', 'Redes e topologia']] as [IconName, string][]).map(([icon, label]) => <div key={label}><Icon name={icon} /><span>{label}</span></div>)}
       </div>
-      <div className="sidebar-bottom"><div className="insight-card"><span className="insight-symbol"><Icon name="scope" size={25} /></span><strong>Clareza para decidir.</strong><p>Explore seus custos, um recorte de cada vez.</p><button onClick={openAbout}>Conheça a origem dos dados <Icon name="arrow" size={15} /></button></div><div className="sidebar-foot"><span className="avatar">CS</span><span>CloudScope<small>Portfólio · v0.7.0</small></span></div></div>
+      <div className="sidebar-bottom"><div className="insight-card"><span className="insight-symbol"><Icon name="scope" size={25} /></span><strong>Clareza para decidir.</strong><p>Explore seus custos, um recorte de cada vez.</p><button onClick={openAbout}>Conheça a origem dos dados <Icon name="arrow" size={15} /></button></div><div className="sidebar-foot"><span className="avatar">CS</span><span>CloudScope<small>Portfólio · v0.7.1</small></span></div></div>
     </aside>
 
     <div className="main-shell">

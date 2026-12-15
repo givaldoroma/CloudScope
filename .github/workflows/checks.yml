@@ -45,6 +45,13 @@ jobs:
         run: |
           ./scripts/Demo.ps1
           ./scripts/Demo.ps1
+      - name: Revisar proteção fictícia sem consultar OCI
+        shell: pwsh
+        run: |
+          ./scripts/Review-Backups.ps1 -Store data/demo/store
+          $review = Get-Content -LiteralPath data/demo/reviews/backups.review.json -Raw -Encoding utf8 | ConvertFrom-Json
+          if ($review.kind -ne 'synthetic' -or $review.summary.direct_databases -ne 4 -or $review.summary.unconfirmed_pdb_parents -ne 1) { throw 'Revisão diferente do exemplo fictício.' }
+          if ($review.assessment.restore_tested -ne $false -or $review.assessment.compliance -ne 'not_evaluated') { throw 'Revisão não deve certificar restauração ou conformidade.' }
       - name: Preparar Node.js
         uses: actions/setup-node@v7
         with:
@@ -88,6 +95,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           ./scripts/Setup.ps1 -Interpreter (Get-Command python).Source
           ./scripts/Test.ps1 -BackendOnly
+          ./scripts/Review-Backups.ps1 -Store data/demo/store
           . ./scripts/Common.ps1
           try {
             ./scripts/Start.ps1 -Port 8018
