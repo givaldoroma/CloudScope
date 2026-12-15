@@ -14,6 +14,9 @@ from cloudscope.databases import database_dashboard
 from cloudscope.regional_demo import apply_regional_demo
 from cloudscope.backup_demo import generate_backup_demo
 from cloudscope.backups import backup_dashboard
+from cloudscope.finance_demo import generate_finance_demo
+from cloudscope.finance import finance_dashboard
+from cloudscope.projections import simulate_demo
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,6 +58,16 @@ def main():
             detail=backup_dashboard(root/'backups',resource_id=row['resource_id'],region=row['region'])
             row['backups']=detail['records'][0]['backups']
         (target.parent/'backup-demo.json').write_text(json.dumps(protection,ensure_ascii=False,indent=2),encoding='utf-8')
+        generate_finance_demo(root/'store')
+        finance=finance_dashboard(root/'finance',page_size=100)
+        if finance['metadata']['kind']!='synthetic' or finance['summary']['observed']!=6 or not all(row['subscription_id'].startswith('demo-') for row in finance['records']):
+            raise ValueError('O publicador financeiro aceita somente as seis linhas fictícias internas.')
+        version=finance['scenarios']['version']
+        finance['projection_examples']=[
+            simulate_demo('demo-usd',version,'3',30,[{'id':'demo-add','date':'2026-01-18','amount':'40','source_reference':'Aporte fictício para teste'}]),
+            simulate_demo('demo-brl',version,'0',30),
+        ]
+        (target.parent/'finance-demo.json').write_text(json.dumps(finance,ensure_ascii=False,indent=2),encoding='utf-8')
         print("Snapshot público gerado exclusivamente com dados fictícios: 84 registros, USD 1333.50000000.")
 
 

@@ -33,6 +33,7 @@ frontend/public/demo.json
 frontend/public/inventory-demo.json
 frontend/public/database-demo.json
 frontend/public/backup-demo.json
+frontend/public/finance-demo.json
 .test-build/
 dist-demo/
 .runtime/
